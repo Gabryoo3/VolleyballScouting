@@ -1,5 +1,6 @@
 package it.unifi.volleyballscouting.model;
 
+import it.unifi.volleyballscouting.dto.forms.MatchFormDTO;
 import it.unifi.volleyballscouting.dto.scouting.ScoutRowDTO;
 import it.unifi.volleyballscouting.dto.scouting.ScoutSetFormDTO;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -52,5 +53,32 @@ public class TestData {
 		ScoutRowDTO row2 = new ScoutRowDTO(p2.getId(), 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2);
 		return new ScoutSetFormDTO(List.of(row1, row2));
 	}
+
+	public static Match matchAt(LocalDateTime time){
+		Address homeAddress = new Address("Roma", "Firenze", "50555");
+		Address guestAddress = new Address("Napoli", "Prato", "59100");
+		Coach homeCoach = assignId(new Coach("Giulio", "Bianchi", "giubia", "test1234", LocalDate.of(1990, 10, 23)));
+		Coach guestCoach = assignId(new Coach("Alessio", "Rossini", "aleros", "test1234", LocalDate.of(1984, 3, 15)));
+		Referee ref = assignId(new Referee("Giulio", "Romanotti", "giuromanref", "test4321", LocalDate.of(1970, 5, 23)));
+		Team home = assignId(new Team("CasaRosa", homeAddress, homeCoach));
+		Team guest = assignId( new Team("Hohahola", guestAddress, guestCoach));
+		homeCoach.setTeam(home);
+		guestCoach.setTeam(guest);
+		return assignId(new Match (home, guest, time, ref));
+	}
+
+	public static MatchFormDTO templateForm(){
+		Address homeAddress = new Address("Roma", "Firenze", "50555");
+		Address guestAddress = new Address("Napoli", "Prato", "59100");
+		Coach homeCoach = assignId(new Coach("Giulio", "Bianchi", "giubia", "test1234", LocalDate.of(1990, 10, 23)));
+		Coach guestCoach = assignId(new Coach("Alessio", "Rossini", "aleros", "test1234", LocalDate.of(1984, 3, 15)));
+		Referee ref = assignId(new Referee("Giulio", "Romanotti", "giuromanref", "test4321", LocalDate.of(1970, 5, 23)));
+		Team home = assignId(new Team("CasaRosa", homeAddress, homeCoach));
+		Team guest = assignId( new Team("Hohahola", guestAddress, guestCoach));
+		homeCoach.setTeam(home);
+		guestCoach.setTeam(guest);
+		return new MatchFormDTO(home.getId(), guest.getId(), ref.getId(), LocalDateTime.now().plusDays(1));
+	}
+
 
 }

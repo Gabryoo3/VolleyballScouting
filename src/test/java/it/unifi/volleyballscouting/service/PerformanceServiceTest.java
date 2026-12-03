@@ -28,10 +28,10 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 public class PerformanceServiceTest {
-	@Mock PerformanceRepository perfRepo;
-	@Mock MatchService matchService;
-	@Mock CoachService coachService;
-	@Mock PlayerService playerService;
+	@Mock private PerformanceRepository perfRepo;
+	@Mock private MatchService matchService;
+	@Mock private CoachService coachService;
+	@Mock private PlayerService playerService;
 
 	@InjectMocks PerformanceService performanceService;
 
