@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Partite - Volleyball Scouting')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main>
+    <!-- Model: matches (List<Match>, già ordinate per data decrescente), teams (List<Team>) -->
+    <div class="page-head">
+        <div>
+            <h1>Partite</h1>
+            <p class="sub">Calendario e risultati di tutte le partite. I dettagli e, a fine partita,
+                le statistiche delle squadre sono pubblici.</p>
+        </div>
+        <a sec:authorize="hasRole('ADMIN')" class="btn" th:href="@{/matches/new}">＋ Nuova partita</a>
+    </div>
+
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <!-- Filtri combinabili (MatchQuery): due squadre = scontro diretto -->
+    <div class="card">
+        <form method="get" th:action="@{/matches/list}" class="filters">
+            <div class="field">
+                <label for="team1">Squadra</label>
+                <select id="team1" name="team1">
+                    <option value="">Tutte</option>
+                    <option th:each="t : ${teams}" th:value="${t.id}" th:text="${t.name}"
+                            th:selected="${param.team1 != null and param.team1[0] == t.id.toString()}">Squadra</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="team2">Contro</label>
+                <select id="team2" name="team2">
+                    <option value="">Tutte</option>
+                    <option th:each="t : ${teams}" th:value="${t.id}" th:text="${t.name}"
+                            th:selected="${param.team2 != null and param.team2[0] == t.id.toString()}">Squadra</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="from">Dal</label>
+                <input type="date" id="from" name="from" th:value="${param.from != null ? param.from[0] : ''}">
+            </div>
+            <div class="field">
+                <label for="to">Al</label>
+                <input type="date" id="to" name="to" th:value="${param.to != null ? param.to[0] : ''}">
+            </div>
+            <div class="field">
+                <label for="city">Città</label>
+                <input type="text" id="city" name="city" placeholder="Es. Firenze"
+                       th:value="${param.city != null ? param.city[0] : ''}">
+            </div>
+            <button class="btn" type="submit">Cerca</button>
+            <a class="btn ghost" th:href="@{/matches/list}">Azzera</a>
+        </form>
+    </div>
+
+    <div class="card flush">
+        <div class="empty" th:if="${matches.isEmpty()}">Nessuna partita trovata con questi filtri.</div>
+
+        <div class="list" th:unless="${matches.isEmpty()}">
+            <!-- stato derivato: nessun set = programmata; set presenti = in corso; 3 set vinti = conclusa -->
+            <a class="row-link" th:each="m : ${matches}"
+               th:with="started=${m.currentSet != null}, finished=${m.finished}"
+               th:href="@{/matches/{id}/details(id=${m.id})}">
+
+                <span class="datebox">
+                    <span class="d" th:text="${#temporals.format(m.matchDateTime, 'dd')}">12</span>
+                    <span class="m" th:text="${#temporals.format(m.matchDateTime, 'MMM')}">nov</span>
+                    <span class="t" th:text="${#temporals.format(m.matchDateTime, 'HH:mm')}">18:00</span>
+                </span>
+
+                <span class="fixture">
+                    <span class="home" th:classappend="${finished and m.homeScore == 3} ? 'win'"
+                          th:text="${m.teamHome.name}">Casa</span>
+                    <span class="score" th:if="${started}"
+                          th:text="${m.homeScore} + ' – ' + ${m.guestScore}">2 – 1</span>
+                    <span class="score vs" th:unless="${started}">VS</span>
+                    <span class="guest" th:classappend="${finished and m.guestScore == 3} ? 'win'"
+                          th:text="${m.teamGuest.name}">Ospite</span>
+                </span>
+
+                <span class="match-meta">
+                    <span class="pill done" th:if="${finished}">Conclusa</span>
+                    <span class="pill live" th:if="${started and !finished}"
+                          th:text="'Set ' + ${m.currentSet.setNumber}">Set 3</span>
+                    <span class="pill" th:unless="${started}">Programmata</span>
+                    <span class="city" th:if="${m.address != null}" th:text="${m.address.city}">Firenze</span>
+                </span>
+                <span class="chev">›</span>
+            </a>
+        </div>
+    </div>
+</main>
+</body>
+</html>

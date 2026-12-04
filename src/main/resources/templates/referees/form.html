@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Arbitro - Volleyball Scouting')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<!-- Model: refereeForm (RefereeFormDTO), formAction (/referees/create oppure /referees/{id}/update) -->
+<main th:with="creating=${#strings.endsWith(formAction, '/create')}">
+    <a class="crumb" th:href="@{/referees/list}">← Arbitri</a>
+    <div class="page-head">
+        <div>
+            <h1 th:text="${creating} ? 'Nuovo arbitro' : 'Modifica arbitro'">Nuovo arbitro</h1>
+            <p class="sub" th:if="${creating}">Alla creazione viene generata una password temporanea, mostrata una sola volta.</p>
+        </div>
+    </div>
+
+    <div class="card" style="max-width:720px">
+        <form th:action="@{${formAction}}" method="post" th:object="${refereeForm}">
+            <div th:if="${#fields.hasAnyErrors()}" class="alert error" role="alert">
+                <p th:each="e : ${#fields.allErrors()}" th:text="${e}">errore</p>
+            </div>
+
+            <div class="form-row">
+                <div class="field">
+                    <label for="name">Nome</label>
+                    <input type="text" id="name" name="name" required th:value="${refereeForm.name()}">
+                </div>
+                <div class="field">
+                    <label for="surname">Cognome</label>
+                    <input type="text" id="surname" name="surname" required th:value="${refereeForm.surname()}">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="field">
+                    <label for="username">Nome utente</label>
+                    <input type="text" id="username" name="username" required autocomplete="off"
+                           th:value="${refereeForm.username()}">
+                    <span class="hint">Unico fra tutti gli utenti (admin, coach, arbitri, giocatori).</span>
+                </div>
+                <div class="field">
+                    <label for="birthdate">Data di nascita</label>
+                    <input type="date" id="birthdate" name="birthdate" required
+                           th:value="${refereeForm.birthdate() != null ? refereeForm.birthdate().toString() : ''}">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="field">
+                    <label for="phone">Telefono</label>
+                    <input type="tel" id="phone" name="phone" th:value="${refereeForm.phone()}">
+                </div>
+                <div class="field">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" th:value="${refereeForm.email()}">
+                </div>
+            </div>
+
+            <div class="formfoot">
+                <button class="btn" type="submit" th:text="${creating} ? 'Crea arbitro' : 'Salva modifiche'">Crea arbitro</button>
+                <a class="btn ghost" th:href="@{/referees/list}">Annulla</a>
+            </div>
+        </form>
+    </div>
+</main>
+</body>
+</html>

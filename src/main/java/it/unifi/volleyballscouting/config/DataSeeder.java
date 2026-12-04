@@ -15,7 +15,8 @@ import java.time.LocalDate;
  * Crea un allenatore demo con una squadra e due giocatori, ma SOLO se il database
  * non contiene ancora nessun allenatore (quindi non duplica nulla).
  *
- * Credenziali di accesso demo -> username: coach   password: coach123
+ * Credenziali di accesso demo -> coach/coach123 (Firenze Volley), coach2/coach123 (Polisportiva Remo Masi),
+ * arbitro alsordi/test1234, admin da application.properties.
  *
  * Per disattivarlo: cancellare questo file, oppure commentare l'annotazione @Component qui sotto.
  */
@@ -64,8 +65,6 @@ public class DataSeeder implements CommandLineRunner {
         coach.setEmail("coach@demo.it");
         coach.setBirthdate(LocalDate.EPOCH);
         coachRepository.save(coach);
-        Referee ref = new Referee("Alberto", "Sordi", "alsordi", passwordEncoder.encode("test1234"), LocalDate.of(1990, 3, 10));
-        refereeRepository.save(ref);
         Team team = new Team("Firenze Volley", address, coach);
         teamRepository.save(team);
 
@@ -75,6 +74,28 @@ public class DataSeeder implements CommandLineRunner {
         savePlayer("Bianchi", "Luca", "lbianchi", 4, PlayerRole.ALZATORE, team, 1998);
         savePlayer("Verdi", "Paolo", "pverdi", 12, PlayerRole.SCHIACCIATORE_OPPOSTO, team, 2000);
     }
+
+        // Arbitro demo: blocco indipendente, cosi' viene creato anche su un database gia' popolato (registro 15.8)
+        if (refereeRepository.findByUsernameIgnoreCase("alsordi").isEmpty()) {
+            Referee ref = new Referee("Alberto", "Sordi", "alsordi", passwordEncoder.encode("test1234"), LocalDate.of(1990, 3, 10));
+            refereeRepository.save(ref);
+        }
+
+        // Secondo coach demo con squadra: servono due squadre per creare una partita (registro 4)
+        if (coachRepository.findByUsernameIgnoreCase("coach2").isEmpty()) {
+            Address address2 = new Address("Via Piave 2", "Rufina", "50068");
+            Coach coach2 = new Coach("Laura", "Neri", "coach2", passwordEncoder.encode("coach123"), LocalDate.of(1985, 5, 20));
+            coach2.setEmail("coach2@demo.it");
+            coach2.setBirthdate(LocalDate.of(1985, 5, 20)); // il costruttore di Coach non imposta birthdate (registro 10.9)
+            coachRepository.save(coach2);
+            Team team2 = new Team("Polisportiva Remo Masi", address2, coach2);
+            teamRepository.save(team2);
+            coach2.setTeam(team2);
+            coachRepository.save(coach2);
+
+            savePlayer("Galli", "Marco", "mgalli", 7, PlayerRole.ALZATORE, team2, 1999);
+            savePlayer("Fontana", "Andrea", "afontana", 10, PlayerRole.SCHIACCIATORE_OPPOSTO, team2, 2001);
+        }
     }
 
     private void savePlayer(String surname, String name, String username, int number,

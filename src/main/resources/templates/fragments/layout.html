@@ -1,6 +1,8 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org"
+<html lang="it" xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<!-- ===== <head> comune: titolo pagina + foglio di stile unico ===== -->
 <head th:fragment="head(pageTitle)">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,19 +10,61 @@
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
+
+<!-- ===== Barra di navigazione: voci pubbliche + voci per ruolo ===== -->
 <nav th:fragment="navbar" class="navbar">
-    <a class="brand" th:href="@{/}">🏐 Volleyball Scouting</a>
-    <a th:href="@{/home}">Home</a>
-    <a th:href="@{/players/list}">Giocatori</a>
-    <a th:href="@{/teams}">Squadre</a>
-    <span class="spacer"></span>
-    <span sec:authorize="isAuthenticated()" style="color:#dbe4ff;font-size:.9rem;">
-        Ciao, <b sec:authentication="name">utente</b>
-    </span>
-    <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
-        <button class="btn small secondary" type="submit">Logout</button>
-    </form>
-    <a sec:authorize="!isAuthenticated()" th:href="@{/login}">Login</a>
+    <div class="wrap">
+        <a class="brand" th:href="@{/}">
+            <svg width="23" height="23" viewBox="0 0 32 32" aria-hidden="true">
+                <circle cx="16" cy="16" r="15" fill="#fff" stroke="#1e3a8a" stroke-width="1.2"/>
+                <path d="M16 1.2C10 8 9.5 19 15 30.8" fill="none" stroke="#f59e0b" stroke-width="2.3"/>
+                <path d="M1.4 14C9 11 20 11.5 30.6 16" fill="none" stroke="#1d4ed8" stroke-width="2.3"/>
+                <path d="M4.5 25C11 19.5 22 17 30.2 9.5" fill="none" stroke="#f59e0b" stroke-width="2.1"/>
+            </svg>
+            Volleyball Scouting
+        </a>
+        <div class="nav-links">
+            <a sec:authorize="isAuthenticated()" th:href="@{/home}" data-match="/home">Home</a>
+            <a th:href="@{/matches/list}" data-match="/matches">Partite</a>
+            <a th:href="@{/teams}" data-match="/teams">Squadre</a>
+            <a th:href="@{/players/list}" data-match="/players">Giocatori</a>
+            <a sec:authorize="hasRole('REFEREE')" th:href="@{/referees/matches}" data-match="/referees/matches">Le mie partite</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/referees/list}" data-match="/referees/list">Arbitri</a>
+        </div>
+        <span class="spacer"></span>
+        <div class="nav-user" sec:authorize="isAuthenticated()">
+            <span class="role-tag" sec:authorize="hasRole('ADMIN')">Admin</span>
+            <span class="role-tag" sec:authorize="hasRole('COACH')">Coach</span>
+            <span class="role-tag" sec:authorize="hasRole('REFEREE')">Arbitro</span>
+            <span class="role-tag" sec:authorize="hasRole('PLAYER')">Giocatore</span>
+            <span class="avatar" th:text="${#strings.substring(#authentication.name, 0, 1)}">U</span>
+            <span sec:authentication="name">utente</span>
+            <a class="nav-btn" th:href="@{/account/changepassword}" title="Cambia password">Password</a>
+            <form th:action="@{/logout}" method="post">
+                <button class="nav-btn" type="submit">Esci</button>
+            </form>
+        </div>
+        <div class="nav-user" sec:authorize="!isAuthenticated()">
+            <span>Ospite</span>
+            <a class="nav-btn light" th:href="@{/login}">Accedi</a>
+        </div>
+    </div>
+    <script>
+        /* evidenzia la voce di menu della sezione corrente */
+        (function () {
+            var path = window.location.pathname;
+            document.querySelectorAll("nav.navbar [data-match]").forEach(function (a) {
+                if (path.indexOf(a.getAttribute("data-match")) === 0) a.classList.add("active");
+            });
+        })();
+    </script>
 </nav>
+
+<!-- ===== Messaggi flash dopo un redirect (successMessage / errorMessage) ===== -->
+<div th:fragment="flash" th:remove="tag">
+    <div class="alert success" th:if="${successMessage}" th:text="${successMessage}" role="status">Fatto</div>
+    <div class="alert error" th:if="${errorMessage}" th:text="${errorMessage}" role="alert">Errore</div>
+</div>
+
 </body>
 </html>

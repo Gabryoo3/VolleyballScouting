@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Partita - Volleyball Scouting')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<!-- Model: matchForm (MatchFormDTO), formAction, teams (List<Team>), referee (List<Referee>, chiave al singolare: 15.1)
+     Stesso template per creazione (/matches/create) e ricreazione (/matches/{id}/recreate). -->
+<main th:with="recreate=${#strings.contains(formAction, 'recreate')}">
+    <a class="crumb" th:href="@{/matches/list}">← Partite</a>
+    <div class="page-head">
+        <div>
+            <h1 th:text="${recreate} ? 'Ricrea partita' : 'Nuova partita'">Nuova partita</h1>
+            <p class="sub" th:unless="${recreate}">Scegli le due squadre, la data e l'arbitro. L'indirizzo è quello della
+                squadra di casa; i set nasceranno quando l'arbitro avvierà la partita.</p>
+            <p class="sub" th:if="${recreate}">Le partite non si modificano: confermando, quella attuale viene
+                cancellata e ne viene creata una nuova con questi dati (nuovo identificativo).</p>
+        </div>
+    </div>
+
+    <div class="card" style="max-width:720px">
+        <form th:action="@{${formAction}}" method="post" th:object="${matchForm}" id="matchForm">
+
+            <!-- errori di campo (Bean Validation) e globali (BusinessRuleException: sovrapposizioni, squadre uguali) -->
+            <div th:if="${#fields.hasAnyErrors()}" class="alert error" role="alert">
+                <p th:each="e : ${#fields.allErrors()}" th:text="${e}">errore</p>
+            </div>
+
+            <div class="form-row">
+                <div class="field">
+                    <label for="teamHomeId">Squadra di casa</label>
+                    <select id="teamHomeId" name="teamHomeId" required>
+                        <option value="">— seleziona —</option>
+                        <option th:each="t : ${teams}" th:value="${t.id}" th:text="${t.name}"
+                                th:selected="${t.id == matchForm.teamHomeId()}">Squadra</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="teamGuestId">Squadra ospite</label>
+                    <select id="teamGuestId" name="teamGuestId" required>
+                        <option value="">— seleziona —</option>
+                        <option th:each="t : ${teams}" th:value="${t.id}" th:text="${t.name}"
+                                th:selected="${t.id == matchForm.teamGuestId()}">Squadra</option>
+                    </select>
+                    <span class="hint">Deve essere diversa dalla squadra di casa.</span>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="field">
+                    <label for="matchDateTime">Data e ora</label>
+                    <!-- datetime-local invia "yyyy-MM-ddTHH:mm" (ISO): il DTO usa @DateTimeFormat(iso = DATE_TIME) -->
+                    <input type="datetime-local" id="matchDateTime" name="matchDateTime" required
+                           th:value="${matchForm.matchDateTime() != null ? #strings.substring(matchForm.matchDateTime().toString(), 0, 16) : ''}">
+                    <span class="hint">Nel futuro. L'arbitro potrà avviarla fino a un'ora dopo l'orario.</span>
+                </div>
+                <div class="field">
+                    <label for="refereeId">Arbitro</label>
+                    <select id="refereeId" name="refereeId" required>
+                        <option value="">— seleziona —</option>
+                        <option th:each="r : ${referee}" th:value="${r.id}" th:text="${r.surname + ' ' + r.name}"
+                                th:selected="${r.id == matchForm.refereeId()}">Arbitro</option>
+                    </select>
+                    <span class="hint">Non può avere un'altra partita entro 3 ore.</span>
+                </div>
+            </div>
+
+            <div class="formfoot">
+                <button class="btn" type="submit" th:text="${recreate} ? 'Ricrea partita' : 'Crea partita'">Crea partita</button>
+                <a class="btn ghost" th:href="@{/matches/list}">Annulla</a>
+            </div>
+        </form>
+    </div>
+</main>
+<script>
+    /* Aiuto lato browser (la regola vera sta in MatchService): la stessa squadra non può essere scelta due volte. */
+    (function () {
+        var home = document.getElementById("teamHomeId"), guest = document.getElementById("teamGuestId");
+        function sync() {
+            Array.prototype.forEach.call(guest.options, function (o) { o.disabled = o.value !== "" && o.value === home.value; });
+            Array.prototype.forEach.call(home.options, function (o) { o.disabled = o.value !== "" && o.value === guest.value; });
+        }
+        home.addEventListener("change", sync); guest.addEventListener("change", sync); sync();
+    })();
+</script>
+</body>
+</html>

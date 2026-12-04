@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Arbitro - Volleyball Scouting')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<!-- Model: referee (RefereeDetailsDTO: id, name, surname, birthdate, phone, email). Pagina solo ADMIN. -->
+<main>
+    <a class="crumb" th:href="@{/referees/list}">← Arbitri</a>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div class="page-head">
+        <div>
+            <h1 th:text="${referee.surname() + ' ' + referee.name()}">Sordi Alberto</h1>
+            <p class="sub">Arbitro</p>
+        </div>
+        <a class="btn" th:href="@{/referees/{id}/edit(id=${referee.id()})}">✎ Modifica</a>
+    </div>
+
+    <div class="card" style="max-width:720px">
+        <dl class="info">
+            <dt>Data di nascita</dt>
+            <dd th:text="${referee.birthdate() != null ? #temporals.format(referee.birthdate(), 'dd/MM/yyyy') : '—'}">10/03/1990</dd>
+            <dt>Telefono</dt>
+            <dd th:text="${referee.phone() != null and !referee.phone().isBlank() ? referee.phone() : '—'}">—</dd>
+            <dt>Email</dt>
+            <dd th:text="${referee.email() != null and !referee.email().isBlank() ? referee.email() : '—'}">—</dd>
+        </dl>
+    </div>
+</main>
+</body>
+</html>

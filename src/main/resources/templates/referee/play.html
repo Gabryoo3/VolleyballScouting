@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Conduzione partita - Volleyball Scouting')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<!-- Model: match (Match), currentSet (GameSet, null se non avviata), scoreForm (GameSetDTO).
+     Avvio: POST /matches/{id}/play. Chiusura set: POST /matches/{id}/sets/{n}/close con teamHomePoints, teamGuestPoints. -->
+<main th:with="started=${currentSet != null}, finished=${match.finished}">
+    <a class="crumb" th:href="@{/referees/matches}">← Le mie partite</a>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <!-- tabellone: set vinti -->
+    <div class="card scoreboard">
+        <div class="sb-team" th:classappend="${finished and match.homeScore == 3} ? 'win'">
+            <span class="sb-side">Casa</span><span class="sb-name" th:text="${match.teamHome.name}">Casa</span>
+        </div>
+        <div class="sb-score">
+            <span th:text="${match.homeScore}">0</span><span class="sep">–</span><span th:text="${match.guestScore}">0</span>
+            <span class="sb-label">set vinti</span>
+        </div>
+        <div class="sb-team guest" th:classappend="${finished and match.guestScore == 3} ? 'win'">
+            <span class="sb-side">Ospite</span><span class="sb-name" th:text="${match.teamGuest.name}">Ospite</span>
+        </div>
+    </div>
+
+    <!-- 1) partita da avviare -->
+    <div class="card" th:unless="${started}">
+        <h2>Partita da avviare</h2>
+        <p class="muted" style="margin-top:0">
+            Prevista per il <b th:text="${#temporals.format(match.matchDateTime, 'dd/MM/yyyy')}">28/11/2026</b>
+            alle <b th:text="${#temporals.format(match.matchDateTime, 'HH:mm')}">18:00</b>.
+            Puoi avviarla dall'orario previsto fino a un'ora dopo: l'avvio crea il primo set.
+        </p>
+        <form th:action="@{/matches/{id}/play(id=${match.id})}" method="post"
+              onsubmit="return confirm('Avviare la partita adesso?');">
+            <button class="btn accent" type="submit">▶ Avvia partita</button>
+        </form>
+    </div>
+
+    <!-- 2) set in corso: inserimento del punteggio finale -->
+    <div class="card" th:if="${started and !finished}" style="max-width:640px">
+        <h2 th:text="'Chiudi il set ' + ${currentSet.setNumber}">Chiudi il set 1</h2>
+        <p class="muted" style="margin-top:0" th:text="${currentSet.setNumber == 5}
+             ? 'Tie-break: si vince a 15 con almeno 2 punti di scarto.'
+             : 'Si vince a 25 con almeno 2 punti di scarto (es. 25-23, 27-25).'">regola</p>
+
+        <form th:action="@{/matches/{id}/sets/{n}/close(id=${match.id}, n=${currentSet.setNumber})}" method="post"
+              th:object="${scoreForm}" id="closeSetForm" th:attr="data-set=${currentSet.setNumber}">
+            <div th:if="${#fields.hasAnyErrors()}" class="alert error" role="alert">
+                <p th:each="e : ${#fields.allErrors()}" th:text="${e}">errore</p>
+            </div>
+            <div class="set-entry">
+                <div class="stepper">
+                    <label for="teamHomePoints" th:text="${match.teamHome.name}">Casa</label>
+                    <div class="stepper-ctl">
+                        <button type="button" class="btn ghost" data-step="-1" data-target="teamHomePoints" aria-label="meno">−</button>
+                        <input type="number" id="teamHomePoints" name="teamHomePoints" min="0" max="99" required
+                               th:value="${scoreForm.teamHomePoints()}">
+                        <button type="button" class="btn ghost" data-step="1" data-target="teamHomePoints" aria-label="più">＋</button>
+                    </div>
+                </div>
+                <div class="stepper">
+                    <label for="teamGuestPoints" th:text="${match.teamGuest.name}">Ospite</label>
+                    <div class="stepper-ctl">
+                        <button type="button" class="btn ghost" data-step="-1" data-target="teamGuestPoints" aria-label="meno">−</button>
+                        <input type="number" id="teamGuestPoints" name="teamGuestPoints" min="0" max="99" required
+                               th:value="${scoreForm.teamGuestPoints()}">
+                        <button type="button" class="btn ghost" data-step="1" data-target="teamGuestPoints" aria-label="più">＋</button>
+                    </div>
+                </div>
+            </div>
+            <div class="formfoot">
+                <button class="btn" type="submit">Chiudi set</button>
+            </div>
+            <p class="hint muted" style="font-size:12.5px">La chiusura è definitiva: un set chiuso non si corregge.</p>
+        </form>
+    </div>
+
+    <!-- 3) partita conclusa -->
+    <div class="alert info" th:if="${finished}">
+        <p><b>Partita conclusa.</b> Vince
+            <span th:text="${match.homeScore == 3 ? match.teamHome.name : match.teamGuest.name}">squadra</span>
+            <span th:text="${match.homeScore} + '–' + ${match.guestScore}">3–1</span>.</p>
+    </div>
+
+    <!-- set chiusi -->
+    <div th:if="${started}">
+        <div class="section-label">Set</div>
+        <div class="card flush">
+            <table>
+                <thead><tr><th>Set</th><th th:text="${match.teamHome.name}">Casa</th><th th:text="${match.teamGuest.name}">Ospite</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="s : ${match.sets}">
+                    <td class="num" th:text="${s.setNumber}">1</td>
+                    <td class="num" th:text="${s.finished} ? ${s.teamHomePoints} : '—'">25</td>
+                    <td class="num" th:text="${s.finished} ? ${s.teamGuestPoints} : '—'">23</td>
+                    <td><span class="pill done" th:if="${s.finished}">Chiuso</span><span class="pill live" th:unless="${s.finished}">In corso</span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+<script>
+    /* pulsanti −/＋ e conferma prima della chiusura (la regola del punteggio resta nel model: GameSet.isFinished) */
+    (function () {
+        document.querySelectorAll("[data-step]").forEach(function (b) {
+            b.addEventListener("click", function () {
+                var input = document.getElementById(b.getAttribute("data-target"));
+                var v = parseInt(input.value || "0", 10) + parseInt(b.getAttribute("data-step"), 10);
+                input.value = Math.max(0, v);
+            });
+        });
+        var form = document.getElementById("closeSetForm");
+        if (form) form.addEventListener("submit", function (e) {
+            var h = document.getElementById("teamHomePoints").value, g = document.getElementById("teamGuestPoints").value;
+            if (!confirm("Chiudere il set " + form.getAttribute("data-set") + " con " + h + "–" + g + "? Non si potrà correggere.")) {
+                e.preventDefault(); return;
+            }
+            form.querySelector("button[type=submit]").disabled = true; /* evita il doppio invio */
+        });
+    })();
+</script>
+</body>
+</html>

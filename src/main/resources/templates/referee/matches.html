@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Le mie partite - Volleyball Scouting')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<!-- Model: matches (List<Match> assegnate all'arbitro loggato, in ordine di data crescente). Pagina solo REFEREE. -->
+<main>
+    <div class="page-head">
+        <div>
+            <h1>Le mie partite</h1>
+            <p class="sub">Le partite che ti sono state assegnate. Una partita si avvia dall'orario previsto fino a
+                un'ora dopo; poi chiudi ogni set inserendo il punteggio finale.</p>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div class="card flush">
+        <div class="empty" th:if="${matches.isEmpty()}">Non hai partite assegnate.</div>
+        <div class="list" th:unless="${matches.isEmpty()}">
+            <a class="row-link" th:each="m : ${matches}"
+               th:with="started=${m.currentSet != null}, finished=${m.finished}"
+               th:href="@{/matches/{id}/play(id=${m.id})}">
+                <span class="datebox">
+                    <span class="d" th:text="${#temporals.format(m.matchDateTime, 'dd')}">12</span>
+                    <span class="m" th:text="${#temporals.format(m.matchDateTime, 'MMM')}">nov</span>
+                    <span class="t" th:text="${#temporals.format(m.matchDateTime, 'HH:mm')}">18:00</span>
+                </span>
+                <span class="fixture">
+                    <span class="home" th:text="${m.teamHome.name}">Casa</span>
+                    <span class="score" th:if="${started}" th:text="${m.homeScore} + ' – ' + ${m.guestScore}">2 – 1</span>
+                    <span class="score vs" th:unless="${started}">VS</span>
+                    <span class="guest" th:text="${m.teamGuest.name}">Ospite</span>
+                </span>
+                <span class="match-meta">
+                    <span class="pill done" th:if="${finished}">Conclusa</span>
+                    <span class="pill live" th:if="${started and !finished}" th:text="'Set ' + ${m.currentSet.setNumber}">Set 2</span>
+                    <span class="pill" th:unless="${started}">Da avviare</span>
+                    <span class="city" th:if="${m.address != null}" th:text="${m.address.city}">Firenze</span>
+                </span>
+                <span class="chev">›</span>
+            </a>
+        </div>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Arbitri - Volleyball Scouting')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<!-- Model: referees (List<Referee>); flash: successMessage, tempPassword (solo dopo la creazione). Pagina solo ADMIN. -->
+<main>
+    <div class="page-head">
+        <div>
+            <h1>Arbitri</h1>
+            <p class="sub">Account degli arbitri. Gli arbitri si assegnano alle partite dal form di creazione partita.</p>
+        </div>
+        <a class="btn" th:href="@{/referees/new}">＋ Nuovo arbitro</a>
+    </div>
+
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <!-- la password temporanea arriva in chiaro una sola volta: il server conserva solo l'hash -->
+    <div class="alert info temp-pass" th:if="${tempPassword}">
+        <p><b>Password temporanea del nuovo arbitro:</b> <code th:text="${tempPassword}">a1b2c3d4</code></p>
+        <p>Comunicala ora all'arbitro: non sarà più visibile. Potrà cambiarla da <i>Password</i> dopo il primo accesso.</p>
+    </div>
+
+    <div class="card">
+        <form method="get" th:action="@{/referees/list}" class="filters">
+            <div class="field">
+                <label for="surname">Cognome</label>
+                <input type="text" id="surname" name="surname" placeholder="Anche parziale"
+                       th:value="${param.surname != null ? param.surname[0] : ''}">
+            </div>
+            <button class="btn" type="submit">Cerca</button>
+            <a class="btn ghost" th:href="@{/referees/list}">Azzera</a>
+        </form>
+    </div>
+
+    <div class="card flush">
+        <div class="empty" th:if="${referees.isEmpty()}">Nessun arbitro trovato.</div>
+        <table th:unless="${referees.isEmpty()}">
+            <thead>
+            <tr><th>Arbitro</th><th>Nome utente</th><th>Email</th><th>Telefono</th><th></th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${referees}">
+                <td><b th:text="${r.surname}">Sordi</b> <span th:text="${r.name}">Alberto</span></td>
+                <td class="muted" th:text="${r.username}">alsordi</td>
+                <td th:text="${r.email != null and !r.email.isBlank() ? r.email : '—'}">—</td>
+                <td th:text="${r.phone != null and !r.phone.isBlank() ? r.phone : '—'}">—</td>
+                <td style="text-align:right; white-space:nowrap">
+                    <a class="btn sm ghost" th:href="@{/referees/{id}/details(id=${r.id})}">Dettagli</a>
+                    <a class="btn sm" th:href="@{/referees/{id}/edit(id=${r.id})}">Modifica</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>
