@@ -84,7 +84,7 @@ public class MatchService {
 		boolean started = m.getCurrentSet() != null;
 		boolean finished = m.isFinished();
 		boolean canScout = started && coachTeam != null &&
-				!(finished && performanceRepository.existsByTeamIdAndGameSetId(coachTeam.getId(), m.getCurrentSet().getId())); //repository instead of service because performanceService depends by MatchService, so it will loop
+				!(finished && performanceRepository.existsByTeamIdAndGameSetId(coachTeam.getId(), m.getCurrentSet().getId())); //repository instead of service because performanceService depends on MatchService, so it will loop
 
 		List<SetDetailsDTO> sets = m.getSets().stream().filter(GameSet::isFinished).map(s -> new SetDetailsDTO(s.getTeamHomePoints(), s.getTeamGuestPoints(), s.getSetNumber())).toList();
 		return new MatchDetailsDTO(matchId, m.getTeamHome().getId(), m.getTeamHome().getName(), m.getTeamGuest().getId(),
@@ -124,9 +124,9 @@ public class MatchService {
         LocalDateTime windowTeamStart = form.matchDateTime().minus(TEAM_REST);
         LocalDateTime windowTeamEnd = form.matchDateTime().plus(TEAM_REST);
         if(existsTeamDoubleMatch(form.teamHomeId(), windowTeamStart, windowTeamEnd))
-            throw new BusinessRuleException("La squadra ha già una partita nella fascia oraria");
+            throw new BusinessRuleException("La squadra di casa ha già una partita nella fascia oraria");
         if(existsTeamDoubleMatch(form.teamGuestId(), windowTeamStart, windowTeamEnd))
-            throw new BusinessRuleException("La squadra ha già una partita nella fascia oraria");
+            throw new BusinessRuleException("La squadra ospite ha già una partita nella fascia oraria");
 
         Team home = teamService.findById(form.teamHomeId());
         Team guest = teamService.findById(form.teamGuestId());

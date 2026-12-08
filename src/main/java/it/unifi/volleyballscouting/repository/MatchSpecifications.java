@@ -15,7 +15,7 @@ public class MatchSpecifications {
     public static Specification<Match> forTeam(UUID teamId){
         return (root, query, cb) -> cb.or(
                 cb.equal(root.get("teamHome").get("id"), teamId),
-                cb.equal(root.get("teamHome").get("id"), teamId));
+                cb.equal(root.get("teamGuest").get("id"), teamId));
     }
 
     //-------------date filtering--------------------
