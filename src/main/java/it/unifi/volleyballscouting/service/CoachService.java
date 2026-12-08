@@ -64,7 +64,7 @@ public class CoachService {
     public void updateCoach(UUID coachId, UUID requesterId, CoachFormDTO form){
         Coach c = findOwnedBy(coachId, requesterId);
         if (!c.getUsername().equalsIgnoreCase(form.username()) && userAccountService.isUsernameTaken(form.username())){
-            throw new BusinessRuleException("Lo username inserito è già in uso");
+                throw new BusinessRuleException("Lo username inserito è già in uso");
         }
         c.updateFromDto(form);
     }

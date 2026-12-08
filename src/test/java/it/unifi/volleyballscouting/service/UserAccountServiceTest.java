@@ -163,7 +163,7 @@ public class UserAccountServiceTest {
 
 	@ParameterizedTest
 	@NullAndEmptySource
-	@ValueSource(strings = {" ", "   "})
+	@ValueSource(strings = {" ", " "})
 	void findByUsernameBlank(String username){
 		assertThat(service.findByUsername(username)).isEmpty();
 		verifyNoInteractions(adminRepository, coachRepository, refereeRepository, playerRepository);

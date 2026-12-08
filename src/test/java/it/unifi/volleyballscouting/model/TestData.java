@@ -1,5 +1,6 @@
 package it.unifi.volleyballscouting.model;
 
+import it.unifi.volleyballscouting.dto.forms.CoachFormDTO;
 import it.unifi.volleyballscouting.dto.forms.MatchFormDTO;
 import it.unifi.volleyballscouting.dto.scouting.ScoutRowDTO;
 import it.unifi.volleyballscouting.dto.scouting.ScoutSetFormDTO;
@@ -48,7 +49,7 @@ public class TestData {
 		return c;
 	}
 
-	public static ScoutSetFormDTO formWithRow(Player p1, Player p2) {
+	public static ScoutSetFormDTO scoutFormWithRow(Player p1, Player p2) {
 		ScoutRowDTO row1 = new ScoutRowDTO(p1.getId(), 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 		ScoutRowDTO row2 = new ScoutRowDTO(p2.getId(), 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2);
 		return new ScoutSetFormDTO(List.of(row1, row2));
@@ -67,7 +68,7 @@ public class TestData {
 		return assignId(new Match (home, guest, time, ref));
 	}
 
-	public static MatchFormDTO templateForm(){
+	public static MatchFormDTO matchTemplateForm(){
 		Address homeAddress = new Address("Roma", "Firenze", "50555");
 		Address guestAddress = new Address("Napoli", "Prato", "59100");
 		Coach homeCoach = assignId(new Coach("Giulio", "Bianchi", "giubia", "test1234", LocalDate.of(1990, 10, 23)));
@@ -78,6 +79,15 @@ public class TestData {
 		homeCoach.setTeam(home);
 		guestCoach.setTeam(guest);
 		return new MatchFormDTO(home.getId(), guest.getId(), ref.getId(), LocalDateTime.now().plusDays(1));
+	}
+
+	public static CoachFormDTO coachTemplateForm(){
+		return CoachFormDTO.fromEntity(coachNoTeam());
+	}
+
+	public static CoachFormDTO coachEditedForm(){
+		Coach c = assignId(new Coach("test1", "test2", "test10", "test4", LocalDate.of(1970, 11, 23)));
+		return CoachFormDTO.fromEntity(c);
 	}
 
 
