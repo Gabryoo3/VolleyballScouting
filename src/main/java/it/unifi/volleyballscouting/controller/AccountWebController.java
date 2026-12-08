@@ -24,13 +24,13 @@ public class AccountWebController {
 	public AccountWebController(UserAccountService uas){
 		this.userAccountService = uas;
 	}
-	@GetMapping("/changepassword")
+	@GetMapping("/changePassword")
 	public String showEditPasswordForm (Model model){
     	prepareFormModel(model, ChangePasswordFormDTO.empty(), "/account/changePassword");
 		return "account/change_password";
 	}
 
-	@PostMapping("/changepassword")
+	@PostMapping("/changePassword")
 		public String setNewPassword(@AuthenticationPrincipal AppUserDetails userDetails,
 									 @Valid @ModelAttribute("changePasswordForm") ChangePasswordFormDTO form,
 									 BindingResult br, Model model, RedirectAttributes ra){

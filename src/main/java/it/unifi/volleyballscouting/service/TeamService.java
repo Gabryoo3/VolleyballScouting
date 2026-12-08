@@ -73,10 +73,10 @@ public class TeamService {
     }
     @Transactional
     public void updateTeam(UUID teamId, UUID coachId, TeamFormDTO form){
-        Team own = coachService.getCoachTeam(teamId);
+        Team own = coachService.getCoachTeam(coachId);
         if (own == null || !own.getId().equals(teamId))
             throw new AccessDeniedException("Non puoi modificare questo team");
-        Team t = findById(teamId);
+        Team t = findOwnedBy(teamId, coachId);
         if (teamRepo.existsTeamByNameAndIdNot(form.name(), teamId)){
             throw new BusinessRuleException("Il nome del team inserito esiste già");
         }
