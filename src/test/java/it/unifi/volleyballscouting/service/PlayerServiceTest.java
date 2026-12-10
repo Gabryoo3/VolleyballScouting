@@ -81,6 +81,38 @@ public class PlayerServiceTest {
 	}
 
 	@Test
-	void numberAlr
+	void numberAlreadyTakenInSave(){
+		Coach c = coachWithTeam();
+		PlayerFormDTO form = playerTemplateForm(c, 15);
+		when(playerRepository.existsByTeamIdAndNumber(c.getTeam().getId(), 15)).thenReturn(true);
+		assertThatThrownBy(() -> playerService.save(form, c.getTeam().getId())).isInstanceOf(BusinessRuleException.class)
+				.hasMessageContaining("Il numero inserito è già assegnato nel team");
+	}
+
+	@Test
+	void saveCorrectly(){
+		Coach c = coachWithTeam();
+		PlayerFormDTO form = playerTemplateForm(c, 15);
+
+		String tempPassword = playerService.save(form, c.getTeam().getId());
+		ArgumentCaptor<Player> captor = ArgumentCaptor.forClass(Player.class);
+		verify(playerRepository).save(captor.capture());
+		Player saved = captor.getValue();
+
+		assertThat(tempPassword).isNotBlank().hasSize(8);
+		assertThat(saved.getPassword()).isNotEqualTo(tempPassword);
+		assertThat(passwordEncoder.matches(tempPassword, saved.getPassword())).isTrue();
+
+		assertThat(saved.getName()).isEqualTo(form.name());
+		assertThat(saved.getSurname()).isEqualTo(form.surname());
+		assertThat(saved.getUsername()).isEqualTo(form.username());
+		assertThat(saved.getBirthdate()).isEqualTo(form.birthdate());
+		assertThat(saved.getNumber()).isEqualTo(form.number());
+		assertThat(saved.getRole()).isEqualTo(form.role());
+		assertThat(saved.getPhone()).isEqualTo(form.phone());
+		assertThat(saved.getEmail()).isEqualTo(form.email());
+
+
+	}
 
 }
