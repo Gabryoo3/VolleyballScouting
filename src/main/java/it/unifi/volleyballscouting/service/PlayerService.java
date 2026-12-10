@@ -91,7 +91,7 @@ public class PlayerService {
         String tempPassword = UUID.randomUUID().toString().substring(0,8);
         String encodedPassword = passwordEncoder.encode(tempPassword);
 
-        Player player = new Player(form.surname(), form.name(), form.username(), encodedPassword, form.birthdate(), form.number(), form.role());
+        Player player = new Player(form.name(), form.surname(), form.username(), encodedPassword, form.birthdate(), form.number(), form.role());
         player.setTeam(team);
         player.setPhone(form.phone());
         player.setEmail(form.email());
