@@ -113,7 +113,7 @@ public class PlayerService {
         if (!p.getUsername().equalsIgnoreCase(form.username()) && userAccountService.isUsernameTaken(form.username()))
             throw new BusinessRuleException("L'username inserito è già in uso");
 		if(isNumberAlreadyTaken(teamId, form.number(), playerId))
-			throw new BusinessRuleException("Il numero inserito è già assegnato al team");
+			throw new BusinessRuleException("Il numero inserito è già assegnato nel team");
         p.updateFromDto(form);
     }
 
