@@ -112,6 +112,8 @@ public class PlayerService {
         Player p = findOwnedBy(playerId, teamId);
         if (!p.getUsername().equalsIgnoreCase(form.username()) && userAccountService.isUsernameTaken(form.username()))
             throw new BusinessRuleException("L'username inserito è già in uso");
+		if(isNumberAlreadyTaken(teamId, form.number(), playerId))
+			throw new BusinessRuleException("Il numero inserito è già assegnato al team");
         p.updateFromDto(form);
     }
 

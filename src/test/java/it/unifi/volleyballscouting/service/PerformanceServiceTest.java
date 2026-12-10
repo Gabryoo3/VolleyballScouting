@@ -119,7 +119,7 @@ public class PerformanceServiceTest {
 		Player p1 = assignId(new Player ("test1", "test2", "test3", "test4", LocalDate.of(1990, 12, 10), 20, PlayerRole.ALZATORE));
 		p1.setTeam(t);
 		when(playerService.findOwnedBy(p1.getId(), t.getId())).thenReturn(p1);
-		ScoutSetFormDTO form = formWithRow(p1,p1);
+		ScoutSetFormDTO form = scoutFormWithRow(p1,p1);
 		when(perfRepo.existsByTeamIdAndGameSetId(t.getId(),current.getId())).thenReturn(false);
 		assertThatThrownBy(() -> performanceService.saveSetScouting(m.getId(), c.getId(), current.getSetNumber(), form)).isInstanceOf(BusinessRuleException.class)
 				.hasMessageContaining("Giocatore ripetuto nel set");
@@ -191,7 +191,7 @@ public class PerformanceServiceTest {
 		when(playerService.findOwnedBy(p1.getId(), t.getId())).thenReturn(p1);
 		when(playerService.findOwnedBy(p2.getId(),t.getId())).thenReturn(p2);
 
-		ScoutSetFormDTO form = formWithRow(p1,p2);
+		ScoutSetFormDTO form = scoutFormWithRow(p1,p2);
 		when(perfRepo.existsByTeamIdAndGameSetId(t.getId(),current.getId())).thenReturn(false);
 		performanceService.saveSetScouting(m.getId(), c.getId(), current.getSetNumber(), form);
 

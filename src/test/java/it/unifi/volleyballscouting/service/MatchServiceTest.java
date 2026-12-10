@@ -131,7 +131,7 @@ public class MatchServiceTest {
 	}
 	@Test
 	void matchOverlapReferee(){
-		MatchFormDTO form = templateForm();
+		MatchFormDTO form = matchTemplateForm();
 		LocalDateTime dt = form.matchDateTime();
 		when(matchRepository.existsByRefereeIdAndMatchDateTimeAfterAndMatchDateTimeBefore(form.refereeId(), dt.minusHours(3), dt.plusHours(3))).thenReturn(true);
 		assertThatThrownBy(() -> matchService.save(form)).isInstanceOf(BusinessRuleException.class)
@@ -140,7 +140,7 @@ public class MatchServiceTest {
 	}
 	@Test
 	void matchOverlapTeamHome(){
-		MatchFormDTO form = templateForm();
+		MatchFormDTO form = matchTemplateForm();
 		LocalDateTime dt = form.matchDateTime();
 		when(matchRepository.existsByTeamIdAndMatchDateTimeAfterAndMatchDateTimeBefore(form.teamHomeId(), dt.minusHours(4), dt.plusHours(4))).thenReturn(true);
 		assertThatThrownBy(() -> matchService.save(form)).isInstanceOf(BusinessRuleException.class)
@@ -149,7 +149,7 @@ public class MatchServiceTest {
 	}
 	@Test
 	void matchOverlapTeamGuest(){
-		MatchFormDTO form = templateForm();
+		MatchFormDTO form = matchTemplateForm();
 		LocalDateTime dt = form.matchDateTime();
 		when(matchRepository.existsByTeamIdAndMatchDateTimeAfterAndMatchDateTimeBefore(form.teamHomeId(), dt.minusHours(4), dt.plusHours(4))).thenReturn(false);
 		when(matchRepository.existsByTeamIdAndMatchDateTimeAfterAndMatchDateTimeBefore(form.teamGuestId(), dt.minusHours(4), dt.plusHours(4))).thenReturn(true);
