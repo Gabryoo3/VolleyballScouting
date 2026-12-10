@@ -108,12 +108,6 @@ public class PlayerWebController {
             prepareFormModel(model, form, "/players/" + playerId + "/update");
             return "players/form";
         }
-
-        if (form.number() != null && playerService.isNumberAlreadyTaken(t.getId(), form.number(), playerId)) {
-            br.rejectValue("number", "duplicate", "Questo numero è già presente in squadra");
-            prepareFormModel(model, form, "/players/" + playerId + "/update");
-            return "players/form";
-        }
         try {
             playerService.updatePlayer(t.getId(), playerId, form);
         } catch (BusinessRuleException e) {

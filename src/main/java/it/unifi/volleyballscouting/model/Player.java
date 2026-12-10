@@ -31,9 +31,9 @@ public class Player extends BaseModel implements Account {
 
 
     //constructor
-    public Player(String surname, String name, String username, String password, LocalDate birthdate, Integer number, PlayerRole role) {
-        this.surname = surname;
+    public Player(String name, String surname, String username, String password, LocalDate birthdate, Integer number, PlayerRole role) {
         this.name = name;
+		this.surname = surname;
         this.username = username;
         this.password = password;
         this.birthdate = birthdate;

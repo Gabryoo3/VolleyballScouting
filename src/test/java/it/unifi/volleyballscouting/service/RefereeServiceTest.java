@@ -1,17 +1,13 @@
 package it.unifi.volleyballscouting.service;
 
-import it.unifi.volleyballscouting.dto.details.CoachDetailsDTO;
-import it.unifi.volleyballscouting.dto.forms.CoachFormDTO;
 import it.unifi.volleyballscouting.dto.forms.RefereeFormDTO;
 import it.unifi.volleyballscouting.exception.BusinessRuleException;
-import it.unifi.volleyballscouting.model.Coach;
+
 import it.unifi.volleyballscouting.model.Referee;
-import it.unifi.volleyballscouting.repository.CoachRepository;
 import it.unifi.volleyballscouting.repository.RefereeRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
+
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -21,7 +17,6 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-import java.sql.Ref;
 import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;

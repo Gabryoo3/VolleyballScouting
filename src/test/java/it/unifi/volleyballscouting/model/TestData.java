@@ -2,6 +2,7 @@ package it.unifi.volleyballscouting.model;
 
 import it.unifi.volleyballscouting.dto.forms.CoachFormDTO;
 import it.unifi.volleyballscouting.dto.forms.MatchFormDTO;
+import it.unifi.volleyballscouting.dto.forms.PlayerFormDTO;
 import it.unifi.volleyballscouting.dto.forms.RefereeFormDTO;
 import it.unifi.volleyballscouting.dto.scouting.ScoutRowDTO;
 import it.unifi.volleyballscouting.dto.scouting.ScoutSetFormDTO;
@@ -93,6 +94,19 @@ public class TestData {
 
 	public static RefereeFormDTO refereeTemplateForm(){
 		return RefereeFormDTO.fromEntity(refereeTemplate());
+	}
+
+	public static Player playerOfTeam(Team t, int playerNumber){
+		Player p = assignId(new Player("Pietro", "Smusi", "pieSmu" + playerNumber, "test1234",
+				LocalDate.of(2010, 11,10), playerNumber, PlayerRole.LIBERO));
+		p.setPhone("3344553" + playerNumber);
+		p.setEmail("pieSmu" + playerNumber + "@mail.it");
+		p.setTeam(t);
+		return p;
+	}
+
+	public static PlayerFormDTO playerTemplateForm(Coach c, int number){
+		return PlayerFormDTO.fromEntity(playerOfTeam(c.getTeam(), number));
 	}
 
 
