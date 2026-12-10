@@ -2,6 +2,7 @@ package it.unifi.volleyballscouting.model;
 
 import it.unifi.volleyballscouting.dto.forms.CoachFormDTO;
 import it.unifi.volleyballscouting.dto.forms.MatchFormDTO;
+import it.unifi.volleyballscouting.dto.forms.RefereeFormDTO;
 import it.unifi.volleyballscouting.dto.scouting.ScoutRowDTO;
 import it.unifi.volleyballscouting.dto.scouting.ScoutSetFormDTO;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -85,9 +86,13 @@ public class TestData {
 		return CoachFormDTO.fromEntity(coachNoTeam());
 	}
 
-	public static CoachFormDTO coachEditedForm(){
-		Coach c = assignId(new Coach("test1", "test2", "test10", "test4", LocalDate.of(1970, 11, 23)));
-		return CoachFormDTO.fromEntity(c);
+
+	public static Referee refereeTemplate(){
+		return assignId(new Referee("Giulio", "Romanotti", "giuromanref", "test4321", LocalDate.of(1970, 5, 23)));
+	}
+
+	public static RefereeFormDTO refereeTemplateForm(){
+		return RefereeFormDTO.fromEntity(refereeTemplate());
 	}
 
 

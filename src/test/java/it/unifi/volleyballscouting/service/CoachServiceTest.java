@@ -55,7 +55,7 @@ public class CoachServiceTest {
 	//---------SAVE----------------
 
 	@Test
-	void usernameTaken(){
+	void usernameAlreadyTakenInSave(){
 		CoachFormDTO form = coachTemplateForm();
 		when(userAccountService.isUsernameTaken(form.username())).thenReturn(true);
 		assertThatThrownBy(() -> coachService.save(form)).isInstanceOf(BusinessRuleException.class)
@@ -114,7 +114,7 @@ public class CoachServiceTest {
 	}
 
 	@Test
-	void usernameAlreadyTaken(){
+	void usernameAlreadyTakenInUpdate(){
 		Coach c = coachNoTeam();
 		String originalUsername = c.getUsername();
 		String originalName = c.getName();
