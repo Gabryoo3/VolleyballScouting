@@ -1,5 +1,7 @@
 package it.unifi.volleyballscouting.service;
 
+import it.unifi.volleyballscouting.dto.PlayerRosterDTO;
+import it.unifi.volleyballscouting.dto.details.PlayerDetailsDTO;
 import it.unifi.volleyballscouting.dto.forms.PlayerFormDTO;
 
 import it.unifi.volleyballscouting.exception.BusinessRuleException;
@@ -7,6 +9,8 @@ import it.unifi.volleyballscouting.model.*;
 import it.unifi.volleyballscouting.repository.PlayerRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -17,6 +21,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -222,6 +227,55 @@ public class PlayerServiceTest {
 		verifyNoMoreInteractions(playerRepository);
 	}
 
-	//TODO: getDetails and Roster
+	//--------SHOW CONTACTS--------------
+	@ParameterizedTest
+	@CsvSource({
+			"false, false",
+			"false, true",
+			"true,  true"
+	})
+	void getDetailsVisibility(boolean owner, boolean showContacts) {
+		Coach c = coachWithTeam();
+		Player p = playerOfTeam(c.getTeam(), 15);
+
+		when(playerRepository.findById(p.getId())).thenReturn(Optional.of(p));
+
+		PlayerDetailsDTO dto = playerService.getDetails(p.getId(), owner ? c.getId() : UUID.randomUUID(), showContacts);
+
+		assertThat(dto.editable()).isEqualTo(owner);
+		assertThat(dto.birthdate()).isEqualTo(p.getBirthdate());
+		assertThat(dto.phone()).isEqualTo(showContacts ? p.getPhone() : null);
+		assertThat(dto.email()).isEqualTo(showContacts ? p.getEmail() : null);
+	}
+
+	//------ROSTER-----------
+	@Test
+	void getRosterOf2Players(){
+		Coach c = coachWithTeam();
+		Player p1 = playerOfTeam(c.getTeam(), 15);
+		Player p2 = playerOfTeam(c.getTeam(), 3);
+		p2.setName("Renzo");
+		p2.setSurname("Raschioni");
+		p2.setRole(PlayerRole.SCHIACCIATORE_BANDA);
+
+		when(playerRepository.findByTeamIdOrderByNumberAsc(c.getTeam().getId()))
+				.thenReturn(List.of(p1,p2));
+		List<PlayerRosterDTO> roster = playerService.getRoster(c.getTeam().getId());
+
+		assertThat(roster).hasSize(2);
+
+		assertThat(roster.getFirst().id()).isEqualTo(p1.getId());
+		assertThat(roster.getFirst().name()).isEqualTo(p1.getName());
+		assertThat(roster.getFirst().surname()).isEqualTo(p1.getSurname());
+		assertThat(roster.getFirst().number()).isEqualTo(p1.getNumber());
+		assertThat(roster.getFirst().role()).isEqualTo(p1.getRole());
+
+		assertThat(roster.get(1).id()).isEqualTo(p2.getId());
+		assertThat(roster.get(1).name()).isEqualTo(p2.getName());
+		assertThat(roster.get(1).surname()).isEqualTo(p2.getSurname());
+		assertThat(roster.get(1).number()).isEqualTo(p2.getNumber());
+		assertThat(roster.get(1).role()).isEqualTo(p2.getRole());
+	}
+
 
 }
