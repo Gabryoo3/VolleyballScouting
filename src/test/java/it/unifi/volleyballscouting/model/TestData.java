@@ -1,9 +1,6 @@
 package it.unifi.volleyballscouting.model;
 
-import it.unifi.volleyballscouting.dto.forms.CoachFormDTO;
-import it.unifi.volleyballscouting.dto.forms.MatchFormDTO;
-import it.unifi.volleyballscouting.dto.forms.PlayerFormDTO;
-import it.unifi.volleyballscouting.dto.forms.RefereeFormDTO;
+import it.unifi.volleyballscouting.dto.forms.*;
 import it.unifi.volleyballscouting.dto.scouting.ScoutRowDTO;
 import it.unifi.volleyballscouting.dto.scouting.ScoutSetFormDTO;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -107,6 +104,11 @@ public class TestData {
 
 	public static PlayerFormDTO playerTemplateForm(Coach c, int number){
 		return PlayerFormDTO.fromEntity(playerOfTeam(c.getTeam(), number));
+	}
+
+	public static TeamFormDTO teamTemplateForm(){
+		AddressFormDTO a = new AddressFormDTO("panpona", "rieti", "400543");
+		return new TeamFormDTO("TeamTest", a);
 	}
 
 
