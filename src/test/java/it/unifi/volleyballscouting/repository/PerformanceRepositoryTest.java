@@ -4,7 +4,9 @@ package it.unifi.volleyballscouting.repository;
 import it.unifi.volleyballscouting.dto.scouting.ScoutRowDTO;
 import it.unifi.volleyballscouting.dto.stats.PlayerStatsDTO;
 import it.unifi.volleyballscouting.dto.stats.TeamStatsDTO;
+import it.unifi.volleyballscouting.exception.BusinessRuleException;
 import it.unifi.volleyballscouting.model.*;
+import it.unifi.volleyballscouting.query.PerformanceQuery;
 import it.unifi.volleyballscouting.service.TeamService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -20,6 +22,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @DataJpaTest
 @ActiveProfiles("test")
@@ -380,6 +383,80 @@ public class PerformanceRepositoryTest {
 
 	@Test
 	void performanceQueryTest(){
+		Referee r1 = data.persistentReferee();
+		Referee r2 = data.persistentReferee();
+		Team t1 = data.persistentTeam("Test1", "Roma");
+		Team t2 = data.persistentTeam("Test2", "Napoli");
+		Team t3 = data.persistentTeam("Test3", "Como");
+		Player p1 = data.persistentPlayer("Pietro", "Parenzi", 17, PlayerRole.ALZATORE, t1);
+		Player p2 = data.persistentPlayer("Roberto", "Ronani", 3, PlayerRole.SCHIACCIATORE_OPPOSTO, t1);
+		Player p3 = data.persistentPlayer("Giulio", "Anzani", 10, PlayerRole.SCHIACCIATORE_CENTRALE, t2);
+		Match mHomeWin = data.persistentMatch(t1, t2, r1, LocalDateTime.of(2026, 10, 12, 21, 0));
+		Match mGuestWin = data.persistentMatch(t1, t2, r2, LocalDateTime.of(2026, 10, 20, 21, 0));
+		Match mLive = data.persistentMatch(t1, t2, r1, LocalDateTime.of(2026, 11, 10, 21, 0));
+		Match mEmpty = data.persistentMatch(t3, t2, r2, LocalDateTime.of(2026, 10, 30, 21, 0));
 
+		mHomeWin.start();
+		mHomeWin.closeCurrentSet(25,12);
+		mHomeWin.closeCurrentSet(25,20);
+		mHomeWin.closeCurrentSet(25,10);
+
+		mGuestWin.start();
+		mGuestWin.closeCurrentSet(15,25);
+		mGuestWin.closeCurrentSet(20,25);
+		mGuestWin.closeCurrentSet(10, 25);
+
+		mLive.start();
+		mLive.closeCurrentSet(25,22);
+		data.flush();
+
+		GameSet g1HomeWin = mHomeWin.getSets().get(0);
+		GameSet g2HomeWin = mHomeWin.getSets().get(1);
+		GameSet g1GuestWin = mGuestWin.getSets().get(0);
+		GameSet g1Live = mLive.getSets().getFirst();
+
+		ScoutRowDTO p1g1HomeWin = new ScoutRowDTO(p1.getId(), 1,2,3,4, 5,
+				6,7,8,9,10,11,12,13);
+		ScoutRowDTO p1g2HomeWin = new ScoutRowDTO(p1.getId(), 5,2,3,1,
+				5,2,3,4,1,2,4,1,2);
+		ScoutRowDTO p1g1GuestWin = new ScoutRowDTO(p1.getId(), 5,1,3,6,
+				2,1,3,2,5,3,4,1,2);
+		ScoutRowDTO p1g1Live = new ScoutRowDTO(p1.getId(), 2, 1,3, 2,3,
+				1,2,2,3,4,2,1,3);
+		ScoutRowDTO p2g1HomeWin = new ScoutRowDTO(p2.getId(), 5,1,2,3,
+				2,4,4,1,2,3,4,2,3);
+		ScoutRowDTO p3g1HomeWin = new ScoutRowDTO(p3.getId(), 1,2,3,4,5,
+				6,7,8,9,10,11,12,13);
+
+		Performance perfP1G1HomeWin = data.persistentPerformance(p1, g1HomeWin, t1, p1g1HomeWin);
+		Performance perfP1G2HomeWin = data.persistentPerformance(p1, g2HomeWin, t1, p1g2HomeWin);
+		Performance perfP1G1GuestWin = data.persistentPerformance(p1, g1GuestWin, t1, p1g1GuestWin);
+		Performance perfP1G1Live = data.persistentPerformance(p1, g1Live, t1, p1g1Live);
+		Performance perfP2G1HomeWin = data.persistentPerformance(p2, g1HomeWin, t1, p2g1HomeWin);
+		Performance perfP3G1HomeWin = data.persistentPerformance(p3, g1HomeWin, t2, p3g1HomeWin);
+		data.flushAndClear();
+
+		//requiring a filter
+		assertThatThrownBy(() -> new PerformanceQuery.Builder().build()).isInstanceOf(BusinessRuleException.class)
+				.hasMessageContaining("Seleziona almeno un filtro tra giocatore, squadra, partita o set");
+		assertThatThrownBy(() -> new PerformanceQuery.Builder().minAttackPoint(1).build()).isInstanceOf(BusinessRuleException.class)
+				.hasMessageContaining("Seleziona almeno un filtro tra giocatore, squadra, partita o set");
+		//combining filters
+		PerformanceQuery minAttackAndServeQuery = new PerformanceQuery.Builder().team(t1).match(mHomeWin).minAttackPoint(5)
+				.minServeError(3).build();
+		List<Performance> resultMinAttackAndServe = performanceRepository.findAll(minAttackAndServeQuery.toSpecification());
+		assertThat(resultMinAttackAndServe).extracting(Performance::getId).containsExactlyInAnyOrder(perfP2G1HomeWin.getId());
+		// test all filters
+		PerformanceQuery allFilters = new PerformanceQuery.Builder().player(p1).team(t1).set(g1HomeWin).match(mHomeWin)
+				.minAttackPoint(1).minAttackError(3).minServePoint(4).minServeError(6).minBlockPoint(7)
+				.minBlockError(9).minReceiveGood(10).minReceiveError(11).minDigGood(12).minDigError(13).build();
+		List<Performance> resultAllFilters = performanceRepository.findAll(allFilters.toSpecification());
+		assertThat(resultAllFilters).extracting(Performance::getId).containsExactlyInAnyOrder(perfP1G1HomeWin.getId());
+		//increment for empty
+		allFilters = new PerformanceQuery.Builder().player(p1).minAttackPoint(2).minAttackError(4)
+				.minServePoint(5).minServeError(7).minBlockPoint(8).minBlockError(10).minReceiveGood(11)
+				.minReceiveError(12).minDigGood(13).minDigError(14).build();
+		resultAllFilters = performanceRepository.findAll(allFilters.toSpecification());
+		assertThat(resultAllFilters).isEmpty();
 	}
 }
