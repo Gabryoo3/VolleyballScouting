@@ -55,4 +55,8 @@ public class JpaTestData {
 		em.flush();
 		em.clear();
 	}
+
+	public void flush(){
+		em.flush();
+	}
 }
