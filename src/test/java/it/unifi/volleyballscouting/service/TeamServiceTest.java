@@ -61,7 +61,7 @@ public class TeamServiceTest {
 	void nameAlreadyExists(){
 		Coach c = coachNoTeam();
 		TeamFormDTO form = teamTemplateForm();
-		when(teamRepository.existsTeamByName(form.name())).thenReturn(true);
+		when(teamRepository.existsTeamByNameIgnoreCase(form.name())).thenReturn(true);
 		assertThatThrownBy(() -> teamService.save(form, c.getId())).isInstanceOf(BusinessRuleException.class)
 				.hasMessageContaining("Questo nome esiste già tra i team");
 		verify(teamRepository, never()).save(any());
@@ -112,7 +112,7 @@ public class TeamServiceTest {
 
 		when(teamRepository.findById(t.getId())).thenReturn(Optional.of(t));
 		when(coachService.getCoachTeam(c.getId())).thenReturn(t);
-		when(teamRepository.existsTeamByNameAndIdNot(form.name(), t.getId())).thenReturn(true);
+		when(teamRepository.existsTeamByNameIgnoreCaseAndIdNot(form.name(), t.getId())).thenReturn(true);
 
 		assertThatThrownBy(() -> teamService.updateTeam(t.getId(), c.getId(), form)).isInstanceOf(BusinessRuleException.class)
 				.hasMessageContaining("Il nome del team inserito esiste già");
