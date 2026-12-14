@@ -1,5 +1,6 @@
 package it.unifi.volleyballscouting.query;
 
+import it.unifi.volleyballscouting.exception.BusinessRuleException;
 import it.unifi.volleyballscouting.model.*;
 import it.unifi.volleyballscouting.repository.PerformanceSpecifications;
 import org.springframework.data.jpa.domain.Specification;
@@ -69,7 +70,7 @@ public class PerformanceQuery {
 
         public PerformanceQuery build(){
             if (player == null && gameSet == null && match == null && team == null)
-                throw new IllegalArgumentException("Almeno un filtro è richiesto");
+                throw new BusinessRuleException("Seleziona almeno un filtro tra giocatore, squadra, partita o set");
             return new PerformanceQuery(this);
         }
     }

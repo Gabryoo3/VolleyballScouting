@@ -92,11 +92,11 @@ public class PlayerWebController {
     }
     @PostMapping("/{playerId}/update")
     public String editPlayer(@AuthenticationPrincipal AppUserDetails userDetails,
-                            @PathVariable UUID playerId,
-                            @Valid @ModelAttribute("playerForm")
+							 @PathVariable UUID playerId,
+							 @Valid @ModelAttribute("playerForm")
                             PlayerFormDTO form,
-                            BindingResult br,
-                            Model model){
+							 BindingResult br,
+							 Model model, RedirectAttributes redirectAttributes){
         // it controls the username in service
         Team t = coachService.getCoachTeam(userDetails.getId());
         if (t == null) {
@@ -115,6 +115,7 @@ public class PlayerWebController {
                 prepareFormModel(model, form, "/players/" + playerId + "/update" );
                 return "players/form";
         }
+		redirectAttributes.addFlashAttribute("successMessage", "Giocatore modificato con successo!");
         return "redirect:/players/" + playerId + "/details";
     }
     // GET: show list of players

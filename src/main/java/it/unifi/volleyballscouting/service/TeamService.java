@@ -39,7 +39,7 @@ public class TeamService {
     }
 
     public List<Team> findByNameAndCity(String name, String city){
-        return teamRepo.findByNameContainingIgnoreCaseAndAddressCity(name, city);
+        return teamRepo.findByNameContainingIgnoreCaseAndAddressCityContainingIgnoreCase(name, city);
     }
 
     public Team findOwnedBy(UUID teamId, UUID coachId){
@@ -57,7 +57,7 @@ public class TeamService {
 	}
     @Transactional
     public Team save (TeamFormDTO form, UUID coachId){
-        if(teamRepo.existsTeamByName(form.name())){
+        if(teamRepo.existsTeamByNameIgnoreCase(form.name())){
             throw new BusinessRuleException("Questo nome esiste già tra i team");
         }
         Coach coach = coachService.findById(coachId);
@@ -77,7 +77,7 @@ public class TeamService {
         if (own == null || !own.getId().equals(teamId))
             throw new AccessDeniedException("Non puoi modificare questo team");
         Team t = findOwnedBy(teamId, coachId);
-        if (teamRepo.existsTeamByNameAndIdNot(form.name(), teamId)){
+        if (teamRepo.existsTeamByNameIgnoreCaseAndIdNot(form.name(), teamId)){
             throw new BusinessRuleException("Il nome del team inserito esiste già");
         }
         t.updateFromDto(form);
