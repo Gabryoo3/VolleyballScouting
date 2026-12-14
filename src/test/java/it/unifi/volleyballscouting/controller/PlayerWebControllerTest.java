@@ -136,6 +136,25 @@ public class PlayerWebControllerTest {
 				.andExpect(model().attributeErrorCount("playerForm", 1));
 	}
 	@Test
+	void createPlayer_validationErrors() throws Exception{
+		Coach c = coachWithTeam();
+
+		mockMvc.perform(post("/players/create")
+						.with(user(coachPrincipal(c)))
+						.with(csrf())
+						.param("name", "")
+						.param("number", "")
+						.param("email", "not-valid"))
+				.andExpect(status().isOk())
+				.andExpect(view().name("players/form"))
+				.andExpect(model().attributeHasFieldErrors("playerForm", "name", "surname", "username",
+						"birthdate", "number", "role", "email" ))
+				.andExpect(model().attribute("formAction", "/players/create"))
+				.andExpect(model().attributeExists("roles"));
+
+		verifyNoInteractions(playerService);
+	}
+	@Test
 	void createPlayer_valid_withTempPassword() throws Exception{
 		Coach c = coachWithTeam();
 		Team t = c.getTeam();
@@ -224,6 +243,28 @@ public class PlayerWebControllerTest {
 				.andExpect(status().isOk())
 				.andExpect(view().name("players/form"))
 				.andExpect(model().attributeHasFieldErrorCode("playerForm", "username","duplicate"));
+	}
+	@Test
+	void editPlayer_validationErrors() throws Exception{
+		Coach c = coachWithTeam();
+		Team t = c.getTeam();
+		Player p = playerOfTeam(t, 12);
+		when(coachService.getCoachTeam(c.getId())).thenReturn(t);
+
+		mockMvc.perform(post("/players/{playerId}/update", p.getId())
+				.with(user(coachPrincipal(c)))
+				.with(csrf())
+				.param("name", "")
+				.param("number", "")
+				.param("email", "not-valid"))
+				.andExpect(status().isOk())
+				.andExpect(view().name("players/form"))
+				.andExpect(model().attributeHasFieldErrors("playerForm", "name", "surname", "username",
+						"birthdate", "number", "role", "email" ))
+				.andExpect(model().attribute("formAction", "/players/" + p.getId() + "/update"))
+				.andExpect(model().attributeExists("roles"));
+
+		verifyNoInteractions(playerService);
 	}
 	@Test
 	void editPlayer_correctEdit() throws Exception{
