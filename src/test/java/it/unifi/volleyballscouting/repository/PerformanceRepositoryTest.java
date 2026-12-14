@@ -7,7 +7,6 @@ import it.unifi.volleyballscouting.dto.stats.TeamStatsDTO;
 import it.unifi.volleyballscouting.exception.BusinessRuleException;
 import it.unifi.volleyballscouting.model.*;
 import it.unifi.volleyballscouting.query.PerformanceQuery;
-import it.unifi.volleyballscouting.service.TeamService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
