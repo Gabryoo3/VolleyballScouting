@@ -63,7 +63,7 @@ public class TeamWebController {
         // Verifica di sicurezza aggiuntiva per evitare duplicati
         if (existingTeam != null) {
             ra.addFlashAttribute("errorMessage", "Hai già una squadra associata. Non puoi crearne un'altra");
-			return "redirect:/teams" + existingTeam.getId() + "/details";
+			return "redirect:/teams/" + existingTeam.getId() + "/details";
         }
 
         if (br.hasErrors()) {

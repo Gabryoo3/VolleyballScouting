@@ -2,7 +2,9 @@ package it.unifi.volleyballscouting.controller;
 
 
 import it.unifi.volleyballscouting.config.SecurityConfig;
+import it.unifi.volleyballscouting.dto.forms.AddressFormDTO;
 import it.unifi.volleyballscouting.dto.forms.TeamFormDTO;
+import it.unifi.volleyballscouting.exception.BusinessRuleException;
 import it.unifi.volleyballscouting.model.Coach;
 import it.unifi.volleyballscouting.security.AppUserDetails;
 import it.unifi.volleyballscouting.service.CoachService;
@@ -18,7 +20,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static it.unifi.volleyballscouting.model.TestData.*;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -73,5 +75,64 @@ public class TeamWebControllerTest {
 	void createTeam_coachWithTeam() throws Exception{
 		Coach c = coachWithTeam();
 		when(coachService.getCoachTeam(c.getId())).thenReturn(c.getTeam());
+
+		mockMvc.perform(post("/teams/create")
+				.with(user(coachPrincipal(c)))
+				.with(csrf()))
+				.andExpect(status().is3xxRedirection())
+				.andExpect(redirectedUrl("/teams/" + c.getTeam().getId() + "/details"))
+				.andExpect(flash().attribute("errorMessage","Hai già una squadra associata. Non puoi crearne un'altra"));
+		verifyNoInteractions(teamService);
+	}
+	@Test
+	void createTeam_attributeErrors() throws Exception{
+		Coach c = coachNoTeam();
+
+		mockMvc.perform(post("/teams/create")
+				.with(user(coachPrincipal(c)))
+				.with(csrf())
+				.param("name", "no")
+				.param("address.street", "Via Roma 100")
+				.param("address.city", "Firenze")
+				.param("address.zipCode", "123"))
+				.andExpect(status().isOk())
+				.andExpect(view().name("teams/form"))
+				.andExpect(model().attributeHasFieldErrors("teamForm","name", "address.zipCode"))
+				.andExpect(model().attribute("formAction", "/teams/create"));
+		verifyNoInteractions(teamService);
+	}
+	@Test
+	void createTeam_businessRuleException() throws Exception{
+		Coach c = coachNoTeam();
+		when(teamService.save(any(), any())).thenThrow(new BusinessRuleException("Questo nome esiste già"));
+
+		mockMvc.perform(post("/teams/create")
+						.with(user(coachPrincipal(c)))
+						.with(csrf())
+						.param("name", "TestVolley")
+						.param("address.street", "Via Roma 100")
+						.param("address.city", "Firenze")
+						.param("address.zipCode", "50013"))
+				.andExpect(status().isOk())
+				.andExpect(view().name("teams/form"))
+				.andExpect(model().attributeHasErrors("teamForm"))
+				.andExpect(model().attributeErrorCount("teamForm", 1));
+	}
+	@Test
+	void createTeam_successfulCreation() throws Exception{
+		Coach c = coachNoTeam();
+
+		mockMvc.perform(post("/teams/create")
+						.with(user(coachPrincipal(c)))
+						.with(csrf())
+						.param("name", "TestVolley")
+						.param("address.street", "Via Roma 100")
+						.param("address.city", "Firenze")
+						.param("address.zipCode", "50013"))
+				.andExpect(status().is3xxRedirection())
+				.andExpect(redirectedUrl("/teams"))
+				.andExpect(flash().attributeExists("successMessage"));
+		verify(teamService).save(new TeamFormDTO("TestVolley", new AddressFormDTO("Via Roma 100", "Firenze", "50013")),
+				c.getId());
 	}
 }
