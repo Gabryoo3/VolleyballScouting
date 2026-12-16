@@ -37,11 +37,12 @@ public class TeamWebController {
 	}
 
     @GetMapping("/new")
-    public String showCreateForm(@AuthenticationPrincipal AppUserDetails userDetails, Model model){
+    public String showCreateForm(@AuthenticationPrincipal AppUserDetails userDetails, RedirectAttributes ra, Model model){
         // Verifica se il Coach ha già una squadra associata
         Team existingTeam = coachService.getCoachTeam(userDetails.getId());
         if (existingTeam != null) {
             // Se ce l'ha già, lo rimanda alla pagina della sua squadra
+			ra.addFlashAttribute("errorMessage", "Hai già una squadra associata. Non puoi crearne un'altra");
             return "redirect:/teams/"+ existingTeam.getId()+ "/details" ;
         }
 
@@ -58,9 +59,11 @@ public class TeamWebController {
             RedirectAttributes ra,
             Model model
     ){
+		Team existingTeam = coachService.getCoachTeam(userDetails.getId());
         // Verifica di sicurezza aggiuntiva per evitare duplicati
-        if (coachService.getCoachTeam(userDetails.getId()) != null) {
-            br.reject("alreadyHasTeam", "Hai già una squadra associata. Non puoi crearne un'altra.");
+        if (existingTeam != null) {
+            ra.addFlashAttribute("errorMessage", "Hai già una squadra associata. Non puoi crearne un'altra");
+			return "redirect:/teams" + existingTeam.getId() + "/details";
         }
 
         if (br.hasErrors()) {
