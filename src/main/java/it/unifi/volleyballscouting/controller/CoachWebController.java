@@ -35,15 +35,15 @@ public class CoachWebController {
     @PostMapping("/register")
     public String registerCoach(@Validated(OnCreate.class) @ModelAttribute("coachForm") CoachFormDTO form,
                              BindingResult br, Model model, RedirectAttributes ra){
-        if (form.password() != null && !form.password().equals(form.confirmPassword())){
-            br.rejectValue("confirmPassword", "mismatch", "Le password non corrispondono");
-            prepareFormModel(model, form, "/coaches/register");
-            return "coaches/form";
-        }
         if (br.hasErrors()){
             prepareFormModel(model, form,"/coaches/register");
             return "coaches/form";
         }
+		if (form.password() != null && !form.password().equals(form.confirmPassword())){
+			br.rejectValue("confirmPassword", "mismatch", "Le password non corrispondono");
+			prepareFormModel(model, form, "/coaches/register");
+			return "coaches/form";
+		}
         try{
             coachService.save(form);
         }catch(BusinessRuleException e){
