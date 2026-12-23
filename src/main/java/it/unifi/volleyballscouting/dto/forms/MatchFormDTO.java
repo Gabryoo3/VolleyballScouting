@@ -14,14 +14,14 @@ import java.util.UUID;
  * DTO for {@link it.unifi.volleyballscouting.model.Match}
  */
 public record MatchFormDTO(
-        @NotNull(message = "Il team di casa non può essere vuoto")
+        @NotNull(message = "Il team di casa non può essere vuoto", groups = OnCreate.class)
         UUID teamHomeId,
-        @NotNull(message = "Il team ospite non può essere vuoto")
+        @NotNull(message = "Il team ospite non può essere vuoto", groups = OnCreate.class)
         UUID teamGuestId,
         @NotNull(message = "L'arbitro deve essere assegnato")
         UUID refereeId,
         @NotNull(message = "La partita deve avere una data")
-        @Future(message = "La partita deve essere assegnata nel futuro", groups = OnCreate.class)
+        @Future(message = "La partita deve essere assegnata nel futuro")
         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
         LocalDateTime matchDateTime)
         implements Serializable {

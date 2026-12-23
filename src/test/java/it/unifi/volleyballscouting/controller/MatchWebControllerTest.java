@@ -5,6 +5,7 @@ import it.unifi.volleyballscouting.config.SecurityConfig;
 import it.unifi.volleyballscouting.dto.forms.MatchFormDTO;
 import it.unifi.volleyballscouting.exception.BusinessRuleException;
 import it.unifi.volleyballscouting.model.Coach;
+import it.unifi.volleyballscouting.model.Match;
 import it.unifi.volleyballscouting.model.Referee;
 import it.unifi.volleyballscouting.model.Team;
 import it.unifi.volleyballscouting.security.AppUserDetails;
@@ -61,7 +62,8 @@ public class MatchWebControllerTest {
 				.andExpect(status().isOk())
 				.andExpect(view().name("matches/form"))
 				.andExpect(model().attribute("matchForm", MatchFormDTO.empty()))
-				.andExpect(model().attribute("formAction", "/matches/create"));
+				.andExpect(model().attribute("formAction", "/matches/create"))
+				.andExpect(model().attributeExists("teams", "referee"));
 	}
 	@Test
 	void showCreateForm_accessDenied() throws Exception{
@@ -117,6 +119,23 @@ public class MatchWebControllerTest {
 				.andExpect(redirectedUrl("/matches/list"))
 				.andExpect(flash().attribute("successMessage", "Match creato con successo!"));
 		verify(matchService).save(new MatchFormDTO(t1.getId(), t2.getId(), r.getId(), futureDate));
+	}
+	//--------GET /matches/{matchId}/edit-------
+	@Test
+	void showEditForm() throws Exception{
+		Match m = matchAt(LocalDateTime.now().plusHours(1).truncatedTo(ChronoUnit.MINUTES));
+		when(matchService.findById(m.getId())).thenReturn(m);
+
+		mockMvc.perform(get("/matches/{matchId}/edit", m.getId()))
+				.andExpect(status().isOk())
+				.andExpect(view().name("matches/form"))
+				.andExpect(model().attribute("matchForm", MatchFormDTO.fromEntity(m)))
+				.andExpect(model().attribute("formAction", "/matches/" + m.getId() + "/recreate"));
+	}
+	//--------POST /matches/{matchId}/recreate---------
+	@Test
+	void recreateMatch_fieldErrors() throws Exception{
+
 	}
 
 
