@@ -154,5 +154,6 @@ public class MatchService {
         delete(oldMatch);
         matchRepository.flush();
         return save(newMatchForm);
+		//changed behavior to recreate match only editing referee and datetime, not teams
     }
 }
