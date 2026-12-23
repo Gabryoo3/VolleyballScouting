@@ -23,6 +23,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
@@ -73,10 +74,13 @@ public class MatchWebControllerTest {
 	//-------POST /matches/create---------------
 	@Test
 	void createMatch_formErrors() throws Exception{
+		String pastDate = LocalDateTime.now().minusDays(1)
+				.truncatedTo(ChronoUnit.MINUTES)
+				.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
 		mockMvc.perform(post("/matches/create")
 				.with(csrf())
 				.param("teamGuestId", UUID.randomUUID().toString())
-				.param("matchDateTime", "2025-03-04T15:30"))
+				.param("matchDateTime", pastDate))
 				.andExpect(status().isOk())
 				.andExpect(view().name("matches/form"))
 				.andExpect(model().attributeErrorCount("matchForm", 3))
@@ -135,7 +139,56 @@ public class MatchWebControllerTest {
 	//--------POST /matches/{matchId}/recreate---------
 	@Test
 	void recreateMatch_fieldErrors() throws Exception{
+		Match m = matchAt(LocalDateTime.now().plusHours(1).truncatedTo(ChronoUnit.MINUTES));
+		String pastDate = LocalDateTime.now().minusDays(1)
+				.truncatedTo(ChronoUnit.MINUTES)
+				.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
+		mockMvc.perform(post("/matches/{matchId}/recreate", m.getId())
+				.with(csrf())
+				.param("matchDateTime", pastDate))
+				.andExpect(status().isOk())
+				.andExpect(view().name("matches/form"))
+				.andExpect(model().attributeHasFieldErrors("matchForm", "refereeId", "matchDateTime"))
+				.andExpect(model().attributeErrorCount("matchForm", 2))
+				.andExpect(model().attribute("formAction", "/matches/" + m.getId() + "/recreate"));
+		verifyNoInteractions(matchService);
+	}
+	@Test
+	void recreateMatch_businessRuleException() throws Exception{
+		Match m = matchAt(LocalDateTime.now().plusHours(1).truncatedTo(ChronoUnit.MINUTES));
+		String futureDate = LocalDateTime.now().plusDays(1)
+				.truncatedTo(ChronoUnit.MINUTES)
+				.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
+		Referee r = refereeTemplate();
+		when(matchService.recreate(any(), any())).thenThrow(new BusinessRuleException("L'arbitro ha già una partita nella fascia oraria"));
 
+		mockMvc.perform(post("/matches/{matchId}/recreate", m.getId())
+				.with(csrf())
+				.param("refereeId", r.getId().toString())
+				.param("matchDateTime", futureDate))
+				.andExpect(status().isOk())
+				.andExpect(view().name("matches/form"))
+				.andExpect(model().attributeHasErrors("matchForm"))
+				.andExpect(model().attributeErrorCount("matchForm", 1))
+				.andExpect(model().attribute("formAction", "/matches/" + m.getId() + "/recreate"));
+	}
+	@Test
+	void recreateMatch_success() throws Exception{
+		LocalDateTime futureDateTime = LocalDateTime.now().plusDays(1)
+				.truncatedTo(ChronoUnit.MINUTES);
+		Match mOld = matchAt(LocalDateTime.now().plusHours(1).truncatedTo(ChronoUnit.MINUTES));
+		Match mNew = matchAt(futureDateTime);
+		Referee r = refereeTemplate();
+		when(matchService.recreate(eq(mOld.getId()), any())).thenReturn(mNew);
+		mockMvc.perform(post("/matches/{matchId}/recreate", mOld.getId())
+						.with(csrf())
+						.param("refereeId", r.getId().toString())
+						.param("matchDateTime", futureDateTime.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME)))
+				.andExpect(status().is3xxRedirection())
+				.andExpect(redirectedUrl("/matches/" + mNew.getId() + "/details"))
+				.andExpect(flash().attribute("successMessage", "La partita è stata ricreata"));
+		verify(matchService).recreate(mOld.getId(), new MatchFormDTO(null,
+				null, r.getId(),futureDateTime));
 	}
 
 
