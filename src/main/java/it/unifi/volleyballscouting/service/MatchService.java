@@ -144,8 +144,16 @@ public class MatchService {
     }
     @Transactional
     public Match recreate(UUID oldMatch, MatchFormDTO form){
+		Match existing = findById(oldMatch);
+		MatchFormDTO newMatchForm = new MatchFormDTO(
+				existing.getTeamHome().getId(),
+				existing.getTeamGuest().getId(),
+				form.refereeId(),
+				form.matchDateTime()
+		);
         delete(oldMatch);
         matchRepository.flush();
-        return save(form);
+        return save(newMatchForm);
+		//changed behavior to recreate match only editing referee and datetime, not teams
     }
 }
