@@ -9,11 +9,11 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
 @Controller
-public class HomeController {
+public class HomeWebController {
 
 	private final CoachService coachService;
 
-	public HomeController(CoachService coachService){
+	public HomeWebController(CoachService coachService){
 		this.coachService = coachService;
 	}
 
