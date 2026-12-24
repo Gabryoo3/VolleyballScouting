@@ -24,6 +24,7 @@ public class AccountWebController {
 	public AccountWebController(UserAccountService uas){
 		this.userAccountService = uas;
 	}
+
 	@GetMapping("/changePassword")
 	public String showEditPasswordForm (Model model){
     	prepareFormModel(model, ChangePasswordFormDTO.empty(), "/account/changePassword");
