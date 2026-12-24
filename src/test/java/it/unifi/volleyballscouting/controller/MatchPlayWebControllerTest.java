@@ -33,7 +33,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(MatchPlayWebController.class)
 @Import(SecurityConfig.class)
 @ActiveProfiles("test")
-
 public class MatchPlayWebControllerTest {
 
 	@Autowired
