@@ -64,7 +64,7 @@
             <td><span class="badge" th:text="${p.role != null ? p.role.displayName : '—'}">Ruolo</span></td>
             <td th:text="${p.team != null ? p.team.name : '—'}">Squadra</td>
             <td>
-                <a class="btn small secondary" th:href="@{'/players/details/' + ${p.id}}">Dettagli</a>
+                <a class="btn small secondary" th:href="@{'/players/' + ${p.id} + '/details'}">Dettagli</a>
                 <a sec:authorize="hasRole('COACH')" class="btn small" th:href="@{'/players/' + ${p.id} + '/edit'}">Modifica</a>
             </td>
         </tr>

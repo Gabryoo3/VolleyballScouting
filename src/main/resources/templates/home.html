@@ -13,7 +13,7 @@
         <div class="home-links">
             <a class="tile" th:href="@{/players/list}">Giocatori
                 <span>Elenco e ricerca</span></a>
-            <a class="tile" th:href="@{/teams}">Squadre
+            <a class="tile" th:href="@{/teams/list}">Squadre
                 <span>Elenco e ricerca</span></a>
             <a class="tile" sec:authorize="hasRole('COACH')" th:href="@{/players/new}">Aggiungi Giocatore
                 <span>Nuovo giocatore in rosa</span></a>

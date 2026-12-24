@@ -33,7 +33,7 @@ public record MatchFormDTO(
                   m.getMatchDateTime()
           );
         }
-        public static MatchFormDTO empty(){return new MatchFormDTO(null, null, null, null);}
+        public static MatchFormDTO empty(){ return new MatchFormDTO(null, null, null, null); }
 
 
 }

@@ -79,7 +79,7 @@ public class TeamWebController {
             return "teams/form";
             }
         ra.addFlashAttribute("successMessage", "Team creato con successo!");
-        return "redirect:/teams";
+        return "redirect:/teams/list";
         }
 
     @GetMapping("/{teamId}/edit")
@@ -113,7 +113,7 @@ public class TeamWebController {
         return "redirect:/teams/" + teamId +"/details";
     }
 
-    @GetMapping
+    @GetMapping("/list")
     public String listTeams(
             @RequestParam(required = false) String name,
             @RequestParam(required = false) String city,

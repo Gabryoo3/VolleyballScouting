@@ -18,7 +18,7 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(auth -> auth
                 // Risorse statiche e pagine pubbliche di base
-                .requestMatchers("/", "/login", "/home", "/css/**", "/js/**", "/images/**").permitAll()
+                .requestMatchers("/", "/login", "/css/**", "/js/**", "/images/**").permitAll()
 
                 // Console H2 (solo per sviluppo locale, ripristinato a permitAll per comodità di test)
                 .requestMatchers("/h2-console/**").hasRole("ADMIN")

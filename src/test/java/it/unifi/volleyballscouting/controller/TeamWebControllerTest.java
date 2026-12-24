@@ -244,7 +244,7 @@ public class TeamWebControllerTest {
 		Team t = coachWithTeam().getTeam();
 		when(teamService.findAll()).thenReturn(List.of(t));
 
-		mockMvc.perform(get("/teams")
+		mockMvc.perform(get("/teams/list")
 				.param("name", "")
 				.param("city", ""))
 				.andExpect(status().isOk())
@@ -256,7 +256,7 @@ public class TeamWebControllerTest {
 		Team t = coachWithTeam().getTeam();
 		when(teamService.findByName("test")).thenReturn(List.of(t));
 
-		mockMvc.perform(get("/teams")
+		mockMvc.perform(get("/teams/list")
 				.param("name", "test")
 				.param("city", ""))
 				.andExpect(status().isOk())
@@ -268,7 +268,7 @@ public class TeamWebControllerTest {
 		Team t = coachWithTeam().getTeam();
 		when(teamService.findByCity("test2")).thenReturn(List.of(t));
 
-		mockMvc.perform(get("/teams")
+		mockMvc.perform(get("/teams/list")
 						.param("name", "")
 						.param("city", "test2"))
 				.andExpect(status().isOk())
@@ -280,7 +280,7 @@ public class TeamWebControllerTest {
 		Team t = coachWithTeam().getTeam();
 		when(teamService.findByNameAndCity("test","test2")).thenReturn(List.of(t));
 
-		mockMvc.perform(get("/teams")
+		mockMvc.perform(get("/teams/list")
 						.param("name", "test")
 						.param("city", "test2"))
 				.andExpect(status().isOk())
