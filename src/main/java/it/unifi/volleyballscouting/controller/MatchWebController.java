@@ -41,6 +41,11 @@ public class MatchWebController {
 		this.performanceService = performanceService;
 	}
 
+	@GetMapping
+	public String catcher(){
+		return "redirect:/matches/list";
+	}
+
     @GetMapping("/new")
     public String showCreateForm(Model model) {
         prepareFormModel(model, MatchFormDTO.empty(), "/matches/create");
