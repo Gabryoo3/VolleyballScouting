@@ -139,7 +139,7 @@ public class TeamWebControllerTest {
 						.param("address.city", "Firenze")
 						.param("address.zipCode", "50013"))
 				.andExpect(status().is3xxRedirection())
-				.andExpect(redirectedUrl("/teams"))
+				.andExpect(redirectedUrl("/teams/list"))
 				.andExpect(flash().attributeExists("successMessage"));
 		verify(teamService).save(new TeamFormDTO("TestVolley", new AddressFormDTO("Via Roma 100", "Firenze", "50013")),
 				c.getId());

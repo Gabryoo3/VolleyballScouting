@@ -36,6 +36,11 @@ public class TeamWebController {
 		this.performanceService = performanceService;
 	}
 
+	@GetMapping
+	public String catcher(){
+		return "redirect:/teams/list";
+	}
+
     @GetMapping("/new")
     public String showCreateForm(@AuthenticationPrincipal AppUserDetails userDetails, RedirectAttributes ra, Model model){
         // Verifica se il Coach ha già una squadra associata

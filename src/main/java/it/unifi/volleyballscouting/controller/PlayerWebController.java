@@ -36,6 +36,11 @@ public class PlayerWebController {
         this.userAccountService = userAccountService;
     }
 
+	@GetMapping
+	public String catcher(){
+		return "redirect:/players/list";
+	}
+
     @GetMapping("/new")
     public String showCreateForm(Model model){
         prepareFormModel(model, PlayerFormDTO.empty(), "/players/create");
