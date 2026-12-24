@@ -22,7 +22,7 @@ public class MatchQuery {
         if (start != null && end != null && start.isAfter(end)){
             LocalDate temp = start;
             start = end;
-            temp = end;
+            end = temp;
         }
 
         this.from = start;

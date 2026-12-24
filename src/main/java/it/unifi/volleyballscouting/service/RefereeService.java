@@ -36,7 +36,7 @@ public class RefereeService {
     public Referee findOwnedBy (UUID refereeId, UUID userId){
         if (!refereeId.equals(userId))
             throw new AccessDeniedException("Non puoi modificare un altro arbitro");
-        return findById(refereeId);
+        return findById(refereeId); //not implemented in code
     }
 
 	public RefereeDetailsDTO getDetails(UUID refereeId){

@@ -18,15 +18,14 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(auth -> auth
                 // Risorse statiche e pagine pubbliche di base
-                .requestMatchers("/", "/login", "/home", "/css/**", "/js/**", "/images/**").permitAll()
+                .requestMatchers("/","/login", "/error", "/css/**", "/js/**", "/images/**").permitAll()
 
-                // Console H2 (solo per sviluppo locale, ripristinato a permitAll per comodità di test)
+                // Console H2 (solo per sviluppo locale)
                 .requestMatchers("/h2-console/**").hasRole("ADMIN")
 
                 // ==========================================
                 // 1. AMMINISTRATORE (Gestione Campionato e Referti)
                 // ==========================================
-                .requestMatchers("/admin/**").hasRole("ADMIN")
                 .requestMatchers("/matches/new", "/matches/create").hasRole("ADMIN")
                 .requestMatchers("/matches/*/edit", "/matches/*/recreate", "/matches/*/delete").hasRole("ADMIN")
                 // ==========================================
@@ -42,7 +41,7 @@ public class SecurityConfig {
                 // ==========================================
                 // 3. ARBITRO (Gestione dei match)
                 // =========================================
-                .requestMatchers("/matches/*/play", "/matches/*/score/**", "/matches/*/sets/**").hasRole("REFEREE")
+                .requestMatchers("/matches/*/play", "/matches/*/sets/**").hasRole("REFEREE")
 				.requestMatchers("/referees/matches").hasRole("REFEREE")
 				//Eccezione per far quadrare le regole
 				.requestMatchers("/referees/**").hasRole("ADMIN")
@@ -50,9 +49,9 @@ public class SecurityConfig {
 				// ==========================================
                 // 4. CONSULTAZIONE PUBBLICA CAMPIONATO (Ospite / Giocatore)
                 // ==========================================
-                .requestMatchers(HttpMethod.GET, "/teams", "/teams/list", "/teams/*/details").permitAll()
-                .requestMatchers(HttpMethod.GET, "/players/list", "/players/*/details", "/players/free").permitAll()
-                .requestMatchers(HttpMethod.GET, "/matches", "/matches/list", "/matches/*/details").permitAll()
+                .requestMatchers(HttpMethod.GET, "/teams","/teams/list", "/teams/*/details").permitAll()
+                .requestMatchers(HttpMethod.GET, "/players","/players/list", "/players/*/details").permitAll()
+                .requestMatchers(HttpMethod.GET, "/matches","/matches/list", "/matches/*/details").permitAll()
                 .requestMatchers("/coaches/new", "/coaches/register", "/coaches/*/details").permitAll()
                 // Qualsiasi altra richiesta richiede autenticazione
                 .anyRequest().authenticated()

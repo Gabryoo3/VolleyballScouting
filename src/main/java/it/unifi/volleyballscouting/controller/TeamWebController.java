@@ -36,12 +36,18 @@ public class TeamWebController {
 		this.performanceService = performanceService;
 	}
 
+	@GetMapping
+	public String catcher(){
+		return "redirect:/teams/list";
+	}
+
     @GetMapping("/new")
-    public String showCreateForm(@AuthenticationPrincipal AppUserDetails userDetails, Model model){
+    public String showCreateForm(@AuthenticationPrincipal AppUserDetails userDetails, RedirectAttributes ra, Model model){
         // Verifica se il Coach ha già una squadra associata
         Team existingTeam = coachService.getCoachTeam(userDetails.getId());
         if (existingTeam != null) {
             // Se ce l'ha già, lo rimanda alla pagina della sua squadra
+			ra.addFlashAttribute("errorMessage", "Hai già una squadra associata. Non puoi crearne un'altra");
             return "redirect:/teams/"+ existingTeam.getId()+ "/details" ;
         }
 
@@ -58,9 +64,11 @@ public class TeamWebController {
             RedirectAttributes ra,
             Model model
     ){
+		Team existingTeam = coachService.getCoachTeam(userDetails.getId());
         // Verifica di sicurezza aggiuntiva per evitare duplicati
-        if (coachService.getCoachTeam(userDetails.getId()) != null) {
-            br.reject("alreadyHasTeam", "Hai già una squadra associata. Non puoi crearne un'altra.");
+        if (existingTeam != null) {
+            ra.addFlashAttribute("errorMessage", "Hai già una squadra associata. Non puoi crearne un'altra");
+			return "redirect:/teams/" + existingTeam.getId() + "/details";
         }
 
         if (br.hasErrors()) {
@@ -76,7 +84,7 @@ public class TeamWebController {
             return "teams/form";
             }
         ra.addFlashAttribute("successMessage", "Team creato con successo!");
-        return "redirect:/teams";
+        return "redirect:/teams/list";
         }
 
     @GetMapping("/{teamId}/edit")
@@ -110,7 +118,7 @@ public class TeamWebController {
         return "redirect:/teams/" + teamId +"/details";
     }
 
-    @GetMapping
+    @GetMapping("/list")
     public String listTeams(
             @RequestParam(required = false) String name,
             @RequestParam(required = false) String city,

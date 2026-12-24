@@ -21,11 +21,9 @@ public interface PlayerRepository extends JpaRepository<Player, UUID> {
     List<Player> findByTeamId (UUID teamId);
 	List<Player> findByTeamIdOrderByNumberAsc(UUID teamId);
     //Local searches
-    List<Player> findByTeamIdAndSurnameContainingIgnoreCase(UUID teamID, String surname);
-    List<Player> findByTeamIdAndRole(UUID teamID, PlayerRole role);
-    Player findByTeamIdAndNumber(UUID teamID, int number);
-    List<Player> findByTeamIdIsNull();
-    List<Player> findByTeamIdIsNullAndRole(PlayerRole role);
+    List<Player> findByTeamIdAndSurnameContainingIgnoreCase(UUID teamId, String surname);
+    List<Player> findByTeamIdAndRole(UUID teamId, PlayerRole role);
+    Player findByTeamIdAndNumber(UUID teamId, int number);
     Optional<Player> findByUsernameIgnoreCase(String username);
     boolean existsByTeamIdAndNumber(UUID teamId, Integer number);
     boolean existsByTeamIdAndNumberAndIdNot(UUID teamId, Integer number, UUID playerId);

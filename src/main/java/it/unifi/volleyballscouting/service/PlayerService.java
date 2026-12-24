@@ -25,8 +25,6 @@ public class PlayerService {
     private final TeamService teamService;
     private final UserAccountService userAccountService;
 
-    public record AssignmentResult(UUID playerId, boolean hasNumberConflict, Integer number){}
-
     private final PlayerRepository playerRepository;
 
     public PlayerService(PlayerRepository repo, PasswordEncoder passwordEncoder, TeamService teamService, UserAccountService userAccountService){
@@ -72,14 +70,6 @@ public class PlayerService {
         return playerRepository.findByTeamIdAndNumber(teamId, num);
     }
 
-    public List<Player> findByTeamIdIsNull(){
-        return playerRepository.findByTeamIdIsNull();
-    }
-
-    public List<Player> findByTeamIdIsNullAndRole(PlayerRole role){
-        return playerRepository.findByTeamIdIsNullAndRole(role);
-    }
-
 	public PlayerDetailsDTO getDetails(UUID playerId, UUID viewerId, boolean showContacts){
 		Player p = findById(playerId);
 		Team t = p.getTeam();
@@ -101,21 +91,12 @@ public class PlayerService {
         String tempPassword = UUID.randomUUID().toString().substring(0,8);
         String encodedPassword = passwordEncoder.encode(tempPassword);
 
-        Player player = new Player(form.surname(), form.name(), form.username(), encodedPassword, form.birthdate(), form.number(), form.role());
+        Player player = new Player(form.name(), form.surname(), form.username(), encodedPassword, form.birthdate(), form.number(), form.role());
         player.setTeam(team);
         player.setPhone(form.phone());
         player.setEmail(form.email());
         playerRepository.save(player);
         return tempPassword;
-    }
-
-    @Transactional
-    public AssignmentResult addPlayerToTeam(UUID playerId, UUID teamId){
-        Player p = findById(playerId);
-        Team t = teamService.findById(teamId);
-        boolean conflict = isNumberAlreadyTaken(teamId, p.getNumber(), playerId);
-        p.setTeam(t);
-        return new AssignmentResult(playerId, conflict, p.getNumber());
     }
 
     public Player findOwnedBy(UUID playerId, UUID teamId) {
@@ -131,6 +112,8 @@ public class PlayerService {
         Player p = findOwnedBy(playerId, teamId);
         if (!p.getUsername().equalsIgnoreCase(form.username()) && userAccountService.isUsernameTaken(form.username()))
             throw new BusinessRuleException("L'username inserito è già in uso");
+		if(isNumberAlreadyTaken(teamId, form.number(), playerId))
+			throw new BusinessRuleException("Il numero inserito è già assegnato nel team");
         p.updateFromDto(form);
     }
 

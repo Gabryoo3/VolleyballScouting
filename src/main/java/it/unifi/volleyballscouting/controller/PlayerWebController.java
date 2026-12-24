@@ -36,6 +36,11 @@ public class PlayerWebController {
         this.userAccountService = userAccountService;
     }
 
+	@GetMapping
+	public String catcher(){
+		return "redirect:/players/list";
+	}
+
     @GetMapping("/new")
     public String showCreateForm(Model model){
         prepareFormModel(model, PlayerFormDTO.empty(), "/players/create");
@@ -92,11 +97,11 @@ public class PlayerWebController {
     }
     @PostMapping("/{playerId}/update")
     public String editPlayer(@AuthenticationPrincipal AppUserDetails userDetails,
-                            @PathVariable UUID playerId,
-                            @Valid @ModelAttribute("playerForm")
+							 @PathVariable UUID playerId,
+							 @Valid @ModelAttribute("playerForm")
                             PlayerFormDTO form,
-                            BindingResult br,
-                            Model model){
+							 BindingResult br,
+							 Model model, RedirectAttributes redirectAttributes){
         // it controls the username in service
         Team t = coachService.getCoachTeam(userDetails.getId());
         if (t == null) {
@@ -108,12 +113,6 @@ public class PlayerWebController {
             prepareFormModel(model, form, "/players/" + playerId + "/update");
             return "players/form";
         }
-
-        if (form.number() != null && playerService.isNumberAlreadyTaken(t.getId(), form.number(), playerId)) {
-            br.rejectValue("number", "duplicate", "Questo numero è già presente in squadra");
-            prepareFormModel(model, form, "/players/" + playerId + "/update");
-            return "players/form";
-        }
         try {
             playerService.updatePlayer(t.getId(), playerId, form);
         } catch (BusinessRuleException e) {
@@ -121,6 +120,7 @@ public class PlayerWebController {
                 prepareFormModel(model, form, "/players/" + playerId + "/update" );
                 return "players/form";
         }
+		redirectAttributes.addFlashAttribute("successMessage", "Giocatore modificato con successo!");
         return "redirect:/players/" + playerId + "/details";
     }
     // GET: show list of players
@@ -172,19 +172,6 @@ public class PlayerWebController {
 	    model.addAttribute("player",playerService.getDetails(playerId, viewerId, loggedIn));
         model.addAttribute("stats", stats);
         return "players/detail";
-    }
-    @GetMapping("/free")
-    public String showFreePlayers(@RequestParam(required = false) String role, Model model){
-        String cleanRole = (role != null && !role.isBlank()) ? role : null;
-        List<Player> players;
-        if(cleanRole != null){
-            players = playerService.findByTeamIdIsNullAndRole(PlayerRole.valueOf(cleanRole));
-        }else{
-            players = playerService.findByTeamIdIsNull();
-        }
-        model.addAttribute("players", players);
-        model.addAttribute("roles", PlayerRole.values());
-        return "players/NoTeamList";
     }
 
     private void prepareFormModel(Model model, PlayerFormDTO form, String formAction){

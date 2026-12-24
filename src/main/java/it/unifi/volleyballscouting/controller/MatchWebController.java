@@ -11,6 +11,7 @@ import it.unifi.volleyballscouting.service.PerformanceService;
 import it.unifi.volleyballscouting.service.RefereeService;
 import it.unifi.volleyballscouting.service.TeamService;
 import it.unifi.volleyballscouting.validation.OnCreate;
+import it.unifi.volleyballscouting.validation.OnUpdate;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
@@ -38,6 +39,11 @@ public class MatchWebController {
         this.teamService = teamService;
         this.refereeService = refereeService;
 		this.performanceService = performanceService;
+	}
+
+	@GetMapping
+	public String catcher(){
+		return "redirect:/matches/list";
 	}
 
     @GetMapping("/new")
@@ -75,7 +81,7 @@ public class MatchWebController {
     //the searching of other matches in the time range for referees and teams
     @PostMapping("/{matchId}/recreate")
     public String recreateMatch(@PathVariable UUID matchId,
-                              @Validated(OnCreate.class) @ModelAttribute("matchForm") MatchFormDTO form,
+                              @Validated(OnUpdate.class) @ModelAttribute("matchForm") MatchFormDTO form,
                               BindingResult br, Model model,
                               RedirectAttributes redirectAttributes) {
         Match created;

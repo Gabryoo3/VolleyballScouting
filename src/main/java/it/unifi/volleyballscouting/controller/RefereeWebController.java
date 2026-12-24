@@ -25,6 +25,11 @@ public class RefereeWebController {
         this.refereeService = rs;
     }
 
+	@GetMapping
+	public String catcher(){
+		return "redirect:/referees/list";
+	}
+
     @GetMapping("/new")
     public String showCreateForm(Model model) {
         prepareFormModel(model, RefereeFormDTO.empty(), "/referees/create");

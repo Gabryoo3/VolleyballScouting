@@ -25,15 +25,15 @@ public class Player extends BaseModel implements Account {
     private PlayerRole role;
     private String phone;
     private String email;
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "team_id")
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "team_id", nullable = false)
     private Team team;
 
 
     //constructor
-    public Player(String surname, String name, String username, String password, LocalDate birthdate, Integer number, PlayerRole role) {
-        this.surname = surname;
+    public Player(String name, String surname, String username, String password, LocalDate birthdate, Integer number, PlayerRole role) {
         this.name = name;
+		this.surname = surname;
         this.username = username;
         this.password = password;
         this.birthdate = birthdate;
