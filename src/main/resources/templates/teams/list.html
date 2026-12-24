@@ -9,7 +9,7 @@
     <p class="subtitle">Elenco delle squadre e ricerca.</p>
 
     <div class="card">
-        <form method="get" th:action="@{/teams}" class="filters">
+        <form method="get" th:action="@{/teams/list}" class="filters">
             <div class="fg">
                 <label for="name">Nome</label>
                 <input type="text" id="name" name="name"
@@ -21,7 +21,7 @@
                        th:value="${param.city != null ? param.city[0] : ''}">
             </div>
             <button class="btn" type="submit">Cerca</button>
-            <a class="btn secondary" th:href="@{/teams}">Reset</a>
+            <a class="btn secondary" th:href="@{/teams/list}">Reset</a>
         </form>
 
         <p sec:authorize="hasRole('COACH')" style="margin:16px 0 0;">
@@ -48,7 +48,7 @@
             <td th:text="${t.address != null ? t.address.city : '—'}">Città</td>
             <td th:text="${t.coach != null ? (t.coach.name + ' ' + t.coach.surname) : '—'}">Allenatore</td>
             <td>
-                <a class="btn small secondary" th:href="@{'/teams/details/' + ${t.id}}">Dettagli</a>
+                <a class="btn small secondary" th:href="@{'/teams/'+ ${t.id} + 'details/'}">Dettagli</a>
                 <a sec:authorize="hasRole('COACH')" class="btn small" th:href="@{'/teams/' + ${t.id} + '/edit'}">Modifica</a>
             </td>
         </tr>

@@ -1,17 +1,21 @@
 package it.unifi.volleyballscouting.controller;
 
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.GrantedAuthority;
+import it.unifi.volleyballscouting.model.Team;
+import it.unifi.volleyballscouting.security.AppUserDetails;
+import it.unifi.volleyballscouting.service.CoachService;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
-/**
- * Controller per le pagine di ingresso: landing pubblica, login e home autenticata.
- * Queste rotte erano referenziate da SecurityConfig ma non avevano alcun handler.
- */
 @Controller
 public class HomeController {
+
+	private final CoachService coachService;
+
+	public HomeController(CoachService coachService){
+		this.coachService = coachService;
+	}
 
     @GetMapping("/")
     public String index(){
@@ -19,24 +23,23 @@ public class HomeController {
     }
 
     @GetMapping("/login")
-    public String login(){
-        return "login";
+    public String login(@AuthenticationPrincipal AppUserDetails user){
+       if (user != null)
+		   return "redirect:/home";
+	   return "login";
     }
 
     @GetMapping("/home")
-    public String home(Authentication authentication, Model model){
-        boolean isCoach = false;
-        String username = "utente";
-        if (authentication != null) {
-            username = authentication.getName();
-            for (GrantedAuthority a : authentication.getAuthorities()) {
-                if ("ROLE_COACH".equals(a.getAuthority())) {
-                    isCoach = true;
-                }
-            }
-        }
-        model.addAttribute("username", username);
-        model.addAttribute("isCoach", isCoach);
+    public String home(@AuthenticationPrincipal AppUserDetails user, Model model){
+
+		boolean isCoach = user.getAuthorities().stream().
+				anyMatch(a -> "ROLE_COACH".equals(a.getAuthority()));
+		if (isCoach){
+			Team t = coachService.getCoachTeam(user.getId());
+			model.addAttribute("coachTeam", t);
+		}
+		model.addAttribute("userId", user.getId());
+		model.addAttribute("username", user.getUsername());
         return "home";
     }
 }
